@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Posture Assessment 技術手冊｜安數科技 SECDigit</title>
+<style>
+  :root{
+    --navy-900:#0c1a3d;
+    --navy-800:#132657;
+    --navy-700:#1b3372;
+    --indigo-600:#2e46c9;
+    --indigo-500:#3f5ce0;
+    --bg:#f3f5fb;
+    --card:#ffffff;
+    --text:#182142;
+    --text-soft:#4b5570;
+    --border:#dde2f2;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  html{font-size:12pt;}
+  body{
+    margin:0;padding:0;
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    font-size:12pt;
+    line-height:1.7;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  p, li, span, div, figcaption, a, button, h1, h2, h3 { font-size: inherit; }
+
+  /* ---------- Header ---------- */
+  header.site-header{
+    flex:0 0 auto;
+    background:linear-gradient(120deg,var(--navy-900),var(--navy-700) 70%,var(--indigo-600));
+    color:#fff;
+    padding:10px 20px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    box-shadow:0 2px 10px rgba(10,20,60,.25);
+    z-index:60;
+  }
+  header.site-header .brand-left,header.site-header .brand-right{display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+  header.site-header img.logo{height:32px;width:auto;display:block;}
+  header.site-header .brand-right img.logo{height:20px;}
+  header.site-header .title-block{flex:1 1 auto;text-align:center;min-width:0;padding:0 10px;}
+  header.site-header .title-block h1{font-size:14.5pt;margin:0;font-weight:700;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  header.site-header .title-block .sub{font-size:10.5pt;color:#c3cdf7;margin-top:1px;}
+  .divider-line{width:1px;height:24px;background:rgba(255,255,255,.25);}
+
+  /* ---------- Tab bar (draggable/scrollable) ---------- */
+  nav.tab-bar-wrap{
+    flex:0 0 auto;
+    background:var(--navy-800);
+    display:flex;align-items:center;
+    padding:0 4px;
+    border-bottom:2px solid var(--indigo-600);
+    z-index:55;
+  }
+  .tab-arrow{
+    flex:0 0 auto;background:var(--navy-700);color:#fff;border:none;
+    width:28px;height:32px;cursor:pointer;font-size:13px;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:6px;margin:4px;user-select:none;
+  }
+  .tab-arrow:hover{background:var(--indigo-600);}
+  .tab-scroll{
+    flex:1 1 auto;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scroll-behavior:smooth;
+    -ms-overflow-style:none;scrollbar-width:none;cursor:grab;padding:4px 2px;
+  }
+  .tab-scroll::-webkit-scrollbar{display:none;}
+  .tab-scroll.dragging{cursor:grabbing;}
+  .tab-btn{
+    display:inline-block;background:transparent;color:#c3cdf7;border:none;
+    padding:7px 14px;margin:0 2px;font-size:10.8pt;font-weight:600;cursor:pointer;
+    border-radius:8px;white-space:nowrap;transition:background .15s,color .15s;
+  }
+  .tab-btn:hover{background:rgba(255,255,255,.08);color:#fff;}
+  .tab-btn.active{background:var(--indigo-600);color:#fff;}
+  .page-counter{flex:0 0 auto;color:#c3cdf7;font-size:10.5pt;padding:0 12px;white-space:nowrap;}
+
+  /* ---------- Pager ---------- */
+  main.pager{flex:1 1 auto;position:relative;overflow:hidden;}
+  .page-view{position:absolute;inset:0;display:none;flex-direction:row;align-items:stretch;background:var(--bg);}
+  .page-view.active{display:flex;}
+  .page-view.cover{align-items:center;justify-content:center;flex-direction:column;}
+
+  .slide-image-col{
+    width:50%;flex:0 0 50%;height:100%;background:#e8ebf7;position:relative;
+    display:flex;align-items:center;justify-content:center;padding:16px;
+  }
+  .slide-image-col img.slide-img{max-width:100%;max-height:100%;object-fit:contain;display:block;box-shadow:0 2px 14px rgba(20,30,80,.15);}
+  .text-panel{width:50%;flex:0 0 50%;height:100%;display:flex;flex-direction:column;min-width:0;}
+  .slide-text-col{flex:1 1 auto;padding:22px 30px;min-width:0;box-sizing:border-box;overflow-y:auto;}
+  .slide-text-col h3{margin:0 0 12px;font-size:15pt;color:var(--indigo-600);}
+  .slide-text-col h3 .en{font-size:11pt;color:var(--text-soft);font-weight:500;margin-left:8px;}
+  .slide-text-col p{margin:9px 0;font-size:12pt;color:var(--text);text-align:justify;}
+  .badge{display:inline-block;background:var(--navy-800);color:#fff;font-size:11pt;padding:3px 12px;border-radius:20px;margin-bottom:10px;}
+  .prereq-box{background:#eef1fb;border-left:3px solid var(--indigo-600);border-radius:6px;padding:8px 14px;margin:8px 0 14px;}
+  .prereq-label{font-weight:700;color:var(--navy-900);margin-bottom:4px;font-size:11pt;}
+  .prereq-box ul{margin:4px 0 0 18px;padding:0;color:var(--text-soft);font-size:11pt;}
+
+  /* ---------- Read-aloud controls (every content page) ---------- */
+  .read-controls{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    margin:14px 30px 0;
+  }
+  .read-toggle-btn{
+    display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;
+    padding:8px 16px;background:var(--indigo-600);color:#fff;border:none;border-radius:22px;
+    font-size:11.5pt;font-weight:600;cursor:pointer;
+    box-shadow:0 2px 8px rgba(20,30,80,.2);transition:background .15s;
+  }
+  .read-toggle-btn:hover{background:var(--indigo-500);}
+  .read-toggle-btn.playing{background:#c0392b;}
+  .read-toggle-btn.playing:hover{background:#a93226;}
+  .read-toggle-btn.paused{background:#dd8a0a;}
+  .read-toggle-btn.paused:hover{background:#c17a08;}
+  .read-toggle-btn .icon{font-size:12pt;}
+  .rate-select{
+    font-size:10.3pt;padding:6px 10px;border-radius:16px;border:1px solid var(--border);
+    background:#fff;color:var(--text-soft);max-width:90px;cursor:pointer;
+  }
+
+  .page-tag{
+    position:absolute;left:10px;bottom:10px;
+    font-size:10pt;color:#fff;background:rgba(12,26,61,.72);
+    padding:2px 10px;border-radius:6px;line-height:1.4;
+  }
+
+  .cover-block{position:relative;max-width:78%;max-height:82%;display:flex;flex-direction:column;align-items:center;}
+  .cover-block img.slide-img{max-width:100%;max-height:70vh;object-fit:contain;box-shadow:0 2px 14px rgba(20,30,80,.18);}
+  .cover-block .page-tag{position:absolute;left:10px;bottom:10px;}
+  .cover-caption{margin-top:16px;font-size:15pt;font-weight:700;color:var(--navy-900);text-align:center;}
+  .cover-caption .en{font-size:11pt;color:var(--text-soft);font-weight:500;margin-left:8px;}
+
+  footer.site-footer{
+    flex:0 0 auto;background:var(--navy-900);color:#c3cdf7;font-size:10.5pt;
+    padding:5px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;
+  }
+
+  /* ---------- Pager nav buttons ---------- */
+  .pager-controls{position:fixed;right:22px;bottom:46px;z-index:100;display:flex;gap:10px;align-items:center;}
+  .pager-btn{
+    background:var(--indigo-600);color:#fff;border:none;width:50px;height:50px;border-radius:50%;
+    font-size:15pt;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 10px rgba(20,30,80,.35);transition:background .15s,transform .1s;user-select:none;
+  }
+  .pager-btn:hover{background:var(--indigo-500);transform:translateY(-1px);}
+  .pager-btn.disabled{background:#a9b3d6;cursor:default;box-shadow:none;}
+  .pager-btn.disabled:hover{background:#a9b3d6;transform:none;}
+
+  @media (max-width:820px){
+    .page-view{flex-direction:column;overflow-y:auto;}
+    .slide-image-col{width:100%;flex:0 0 auto;height:38%;}
+    .text-panel{width:100%;flex:1 1 auto;height:auto;}
+    header.site-header .title-block h1{font-size:12.5pt;}
+    .pager-btn{width:42px;height:42px;font-size:13pt;}
+  }
+</style>
+<body>
+
+<header class="site-header">
+  <div class="brand-left"><img class="logo" src="assets/secdigit_white_knockout.png" alt="安數科技 SECDigit"></div>
+  <div class="title-block">
+    <h1>Security Posture Assessment 技術手冊</h1>
+    <div class="sub">Sophos Technical Training · Sophos Certified Engineer · Version 1.0</div>
+  </div>
+  <div class="brand-right"><div class="divider-line"></div><img class="logo" src="assets/sophos_white_knockout.png" alt="Sophos"></div>
+</header>
+
+<nav class="tab-bar-wrap">
+  <button class="tab-arrow" id="arrowLeft" aria-label="向左">&#10094;</button>
+  <div class="tab-scroll" id="tabScroll" tabindex="0">
+    <button class="tab-btn active" data-module="0">00 課程介紹</button><button class="tab-btn" data-module="1">01 資安態勢評估總覽</button><button class="tab-btn" data-module="2">02 Sophos Central 端點健康檢查</button><button class="tab-btn" data-module="3">03 資安框架評估</button><button class="tab-btn" data-module="4">04 態勢評估服務</button>
+  </div>
+  <button class="tab-arrow" id="arrowRight" aria-label="向右">&#10095;</button>
+  <div class="page-counter"><span id="curIdx">1</span> / <span id="totalIdx">202</span></div>
+</nav>
+
+<main class="pager" id="pager">
+  
+    <div class="page-view" data-index="0" data-module="0" data-textkey="ip1" data-chapter-id="intro">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-001.jpg" alt="第 1 頁"><div class="page-tag">第 1 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="1" data-module="0" data-textkey="ip2" data-chapter-id="intro">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-002.jpg" alt="第 2 頁"><div class="page-tag">第 2 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="2" data-module="0" data-textkey="ip3" data-chapter-id="intro">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-003.jpg" alt="第 3 頁"><div class="page-tag">第 3 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="3" data-module="0" data-textkey="ip4" data-chapter-id="intro">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-004.jpg" alt="第 4 頁"><div class="page-tag">第 4 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="4" data-module="0" data-textkey="ip5" data-chapter-id="intro">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-005.jpg" alt="第 5 頁"><div class="page-tag">第 5 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="5" data-module="0" data-textkey="ip6" data-chapter-id="intro">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-006.jpg" alt="第 6 頁"><div class="page-tag">第 6 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view cover" data-index="6" data-module="1">
+      <div class="cover-block">
+        <img class="slide-img" data-src="slides/page-007.jpg" alt="第 7 頁">
+        <div class="page-tag">第 7 頁</div>
+        <div class="cover-caption">01 資安態勢評估總覽 <span class="en">Security Posture Assessment Overview</span></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="7" data-module="1" data-textkey="p8" data-chapter-id="ch1-7">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-008.jpg" alt="第 8 頁"><div class="page-tag">第 8 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="8" data-module="1" data-textkey="p9" data-chapter-id="ch1-7">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-009.jpg" alt="第 9 頁"><div class="page-tag">第 9 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="9" data-module="1" data-textkey="p10" data-chapter-id="ch1-7">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-010.jpg" alt="第 10 頁"><div class="page-tag">第 10 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="10" data-module="1" data-textkey="p11" data-chapter-id="ch1-7">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-011.jpg" alt="第 11 頁"><div class="page-tag">第 11 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="11" data-module="1" data-textkey="p12" data-chapter-id="ch1-7">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-012.jpg" alt="第 12 頁"><div class="page-tag">第 12 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="12" data-module="1" data-textkey="p13" data-chapter-id="ch1-7">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-013.jpg" alt="第 13 頁"><div class="page-tag">第 13 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="13" data-module="1" data-textkey="p14" data-chapter-id="ch1-7">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-014.jpg" alt="第 14 頁"><div class="page-tag">第 14 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="14" data-module="1" data-textkey="p15" data-chapter-id="ch1-7">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-015.jpg" alt="第 15 頁"><div class="page-tag">第 15 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="15" data-module="1" data-textkey="p16" data-chapter-id="ch1-7">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-016.jpg" alt="第 16 頁"><div class="page-tag">第 16 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="16" data-module="1" data-textkey="p17" data-chapter-id="ch1-7">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-017.jpg" alt="第 17 頁"><div class="page-tag">第 17 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="17" data-module="1" data-textkey="p18" data-chapter-id="ch1-7">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-018.jpg" alt="第 18 頁"><div class="page-tag">第 18 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="18" data-module="1" data-textkey="p19" data-chapter-id="ch1-7">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-019.jpg" alt="第 19 頁"><div class="page-tag">第 19 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="19" data-module="1" data-textkey="p20" data-chapter-id="ch1-7">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-020.jpg" alt="第 20 頁"><div class="page-tag">第 20 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="20" data-module="1" data-textkey="p21" data-chapter-id="ch1-7">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-021.jpg" alt="第 21 頁"><div class="page-tag">第 21 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="21" data-module="1" data-textkey="p22" data-chapter-id="ch1-7">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-022.jpg" alt="第 22 頁"><div class="page-tag">第 22 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view cover" data-index="22" data-module="2">
+      <div class="cover-block">
+        <img class="slide-img" data-src="slides/page-023.jpg" alt="第 23 頁">
+        <div class="page-tag">第 23 頁</div>
+        <div class="cover-caption">02 Sophos Central 端點健康檢查 <span class="en">Sophos Central Endpoint Health Check</span></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="23" data-module="2" data-textkey="p24" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-024.jpg" alt="第 24 頁"><div class="page-tag">第 24 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="24" data-module="2" data-textkey="p25" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-025.jpg" alt="第 25 頁"><div class="page-tag">第 25 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="25" data-module="2" data-textkey="p26" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-026.jpg" alt="第 26 頁"><div class="page-tag">第 26 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="26" data-module="2" data-textkey="p27" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-027.jpg" alt="第 27 頁"><div class="page-tag">第 27 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="27" data-module="2" data-textkey="p28" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-028.jpg" alt="第 28 頁"><div class="page-tag">第 28 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="28" data-module="2" data-textkey="p29" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-029.jpg" alt="第 29 頁"><div class="page-tag">第 29 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="29" data-module="2" data-textkey="p30" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-030.jpg" alt="第 30 頁"><div class="page-tag">第 30 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="30" data-module="2" data-textkey="p31" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-031.jpg" alt="第 31 頁"><div class="page-tag">第 31 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="31" data-module="2" data-textkey="p32" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-032.jpg" alt="第 32 頁"><div class="page-tag">第 32 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="32" data-module="2" data-textkey="p33" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-033.jpg" alt="第 33 頁"><div class="page-tag">第 33 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="33" data-module="2" data-textkey="p34" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-034.jpg" alt="第 34 頁"><div class="page-tag">第 34 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="34" data-module="2" data-textkey="p35" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-035.jpg" alt="第 35 頁"><div class="page-tag">第 35 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="35" data-module="2" data-textkey="p36" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-036.jpg" alt="第 36 頁"><div class="page-tag">第 36 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="36" data-module="2" data-textkey="p37" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-037.jpg" alt="第 37 頁"><div class="page-tag">第 37 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="37" data-module="2" data-textkey="p38" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-038.jpg" alt="第 38 頁"><div class="page-tag">第 38 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="38" data-module="2" data-textkey="p39" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-039.jpg" alt="第 39 頁"><div class="page-tag">第 39 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="39" data-module="2" data-textkey="p40" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-040.jpg" alt="第 40 頁"><div class="page-tag">第 40 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="40" data-module="2" data-textkey="p41" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-041.jpg" alt="第 41 頁"><div class="page-tag">第 41 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="41" data-module="2" data-textkey="p42" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-042.jpg" alt="第 42 頁"><div class="page-tag">第 42 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="42" data-module="2" data-textkey="p43" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-043.jpg" alt="第 43 頁"><div class="page-tag">第 43 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="43" data-module="2" data-textkey="p44" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-044.jpg" alt="第 44 頁"><div class="page-tag">第 44 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="44" data-module="2" data-textkey="p45" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-045.jpg" alt="第 45 頁"><div class="page-tag">第 45 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="45" data-module="2" data-textkey="p46" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-046.jpg" alt="第 46 頁"><div class="page-tag">第 46 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="46" data-module="2" data-textkey="p47" data-chapter-id="ch2-23">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-047.jpg" alt="第 47 頁"><div class="page-tag">第 47 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="47" data-module="2" data-textkey="p48" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-048.jpg" alt="第 48 頁"><div class="page-tag">第 48 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="48" data-module="2" data-textkey="p49" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-049.jpg" alt="第 49 頁"><div class="page-tag">第 49 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="49" data-module="2" data-textkey="p50" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-050.jpg" alt="第 50 頁"><div class="page-tag">第 50 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="50" data-module="2" data-textkey="p51" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-051.jpg" alt="第 51 頁"><div class="page-tag">第 51 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="51" data-module="2" data-textkey="p52" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-052.jpg" alt="第 52 頁"><div class="page-tag">第 52 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="52" data-module="2" data-textkey="p53" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-053.jpg" alt="第 53 頁"><div class="page-tag">第 53 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="53" data-module="2" data-textkey="p54" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-054.jpg" alt="第 54 頁"><div class="page-tag">第 54 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="54" data-module="2" data-textkey="p55" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-055.jpg" alt="第 55 頁"><div class="page-tag">第 55 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="55" data-module="2" data-textkey="p56" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-056.jpg" alt="第 56 頁"><div class="page-tag">第 56 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="56" data-module="2" data-textkey="p57" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-057.jpg" alt="第 57 頁"><div class="page-tag">第 57 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="57" data-module="2" data-textkey="p58" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-058.jpg" alt="第 58 頁"><div class="page-tag">第 58 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="58" data-module="2" data-textkey="p59" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-059.jpg" alt="第 59 頁"><div class="page-tag">第 59 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="59" data-module="2" data-textkey="p60" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-060.jpg" alt="第 60 頁"><div class="page-tag">第 60 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="60" data-module="2" data-textkey="p61" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-061.jpg" alt="第 61 頁"><div class="page-tag">第 61 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="61" data-module="2" data-textkey="p62" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-062.jpg" alt="第 62 頁"><div class="page-tag">第 62 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="62" data-module="2" data-textkey="p63" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-063.jpg" alt="第 63 頁"><div class="page-tag">第 63 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="63" data-module="2" data-textkey="p64" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-064.jpg" alt="第 64 頁"><div class="page-tag">第 64 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="64" data-module="2" data-textkey="p65" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-065.jpg" alt="第 65 頁"><div class="page-tag">第 65 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="65" data-module="2" data-textkey="p66" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-066.jpg" alt="第 66 頁"><div class="page-tag">第 66 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="66" data-module="2" data-textkey="p67" data-chapter-id="ch3-47">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-067.jpg" alt="第 67 頁"><div class="page-tag">第 67 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="67" data-module="2" data-textkey="p68" data-chapter-id="ch4-67">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-068.jpg" alt="第 68 頁"><div class="page-tag">第 68 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="68" data-module="2" data-textkey="p69" data-chapter-id="ch4-67">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-069.jpg" alt="第 69 頁"><div class="page-tag">第 69 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="69" data-module="2" data-textkey="p70" data-chapter-id="ch4-67">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-070.jpg" alt="第 70 頁"><div class="page-tag">第 70 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="70" data-module="2" data-textkey="p71" data-chapter-id="ch4-67">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-071.jpg" alt="第 71 頁"><div class="page-tag">第 71 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="71" data-module="2" data-textkey="p72" data-chapter-id="ch4-67">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-072.jpg" alt="第 72 頁"><div class="page-tag">第 72 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="72" data-module="2" data-textkey="p73" data-chapter-id="ch4-67">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-073.jpg" alt="第 73 頁"><div class="page-tag">第 73 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="73" data-module="2" data-textkey="p74" data-chapter-id="ch4-67">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-074.jpg" alt="第 74 頁"><div class="page-tag">第 74 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="74" data-module="2" data-textkey="p75" data-chapter-id="ch4-67">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-075.jpg" alt="第 75 頁"><div class="page-tag">第 75 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="75" data-module="2" data-textkey="p76" data-chapter-id="ch4-67">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-076.jpg" alt="第 76 頁"><div class="page-tag">第 76 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="76" data-module="2" data-textkey="p77" data-chapter-id="ch4-67">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-077.jpg" alt="第 77 頁"><div class="page-tag">第 77 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="77" data-module="2" data-textkey="p78" data-chapter-id="ch4-67">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-078.jpg" alt="第 78 頁"><div class="page-tag">第 78 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="78" data-module="2" data-textkey="p79" data-chapter-id="ch4-67">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-079.jpg" alt="第 79 頁"><div class="page-tag">第 79 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="79" data-module="2" data-textkey="p80" data-chapter-id="ch4-67">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-080.jpg" alt="第 80 頁"><div class="page-tag">第 80 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="80" data-module="2" data-textkey="p81" data-chapter-id="ch4-67">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-081.jpg" alt="第 81 頁"><div class="page-tag">第 81 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="81" data-module="2" data-textkey="p82" data-chapter-id="ch4-67">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-082.jpg" alt="第 82 頁"><div class="page-tag">第 82 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="82" data-module="2" data-textkey="p83" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-083.jpg" alt="第 83 頁"><div class="page-tag">第 83 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="83" data-module="2" data-textkey="p84" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-084.jpg" alt="第 84 頁"><div class="page-tag">第 84 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="84" data-module="2" data-textkey="p85" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-085.jpg" alt="第 85 頁"><div class="page-tag">第 85 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="85" data-module="2" data-textkey="p86" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-086.jpg" alt="第 86 頁"><div class="page-tag">第 86 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="86" data-module="2" data-textkey="p87" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-087.jpg" alt="第 87 頁"><div class="page-tag">第 87 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="87" data-module="2" data-textkey="p88" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-088.jpg" alt="第 88 頁"><div class="page-tag">第 88 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="88" data-module="2" data-textkey="p89" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-089.jpg" alt="第 89 頁"><div class="page-tag">第 89 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="89" data-module="2" data-textkey="p90" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-090.jpg" alt="第 90 頁"><div class="page-tag">第 90 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="90" data-module="2" data-textkey="p91" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-091.jpg" alt="第 91 頁"><div class="page-tag">第 91 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="91" data-module="2" data-textkey="p92" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-092.jpg" alt="第 92 頁"><div class="page-tag">第 92 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="92" data-module="2" data-textkey="p93" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-093.jpg" alt="第 93 頁"><div class="page-tag">第 93 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="93" data-module="2" data-textkey="p94" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-094.jpg" alt="第 94 頁"><div class="page-tag">第 94 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="94" data-module="2" data-textkey="p95" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-095.jpg" alt="第 95 頁"><div class="page-tag">第 95 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="95" data-module="2" data-textkey="p96" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-096.jpg" alt="第 96 頁"><div class="page-tag">第 96 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="96" data-module="2" data-textkey="p97" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-097.jpg" alt="第 97 頁"><div class="page-tag">第 97 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="97" data-module="2" data-textkey="p98" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-098.jpg" alt="第 98 頁"><div class="page-tag">第 98 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="98" data-module="2" data-textkey="p99" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-099.jpg" alt="第 99 頁"><div class="page-tag">第 99 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="99" data-module="2" data-textkey="p100" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-100.jpg" alt="第 100 頁"><div class="page-tag">第 100 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="100" data-module="2" data-textkey="p101" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-101.jpg" alt="第 101 頁"><div class="page-tag">第 101 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="101" data-module="2" data-textkey="p102" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-102.jpg" alt="第 102 頁"><div class="page-tag">第 102 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="102" data-module="2" data-textkey="p103" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-103.jpg" alt="第 103 頁"><div class="page-tag">第 103 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="103" data-module="2" data-textkey="p104" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-104.jpg" alt="第 104 頁"><div class="page-tag">第 104 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="104" data-module="2" data-textkey="p105" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-105.jpg" alt="第 105 頁"><div class="page-tag">第 105 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="105" data-module="2" data-textkey="p106" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-106.jpg" alt="第 106 頁"><div class="page-tag">第 106 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="106" data-module="2" data-textkey="p107" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-107.jpg" alt="第 107 頁"><div class="page-tag">第 107 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="107" data-module="2" data-textkey="p108" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-108.jpg" alt="第 108 頁"><div class="page-tag">第 108 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="108" data-module="2" data-textkey="p109" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-109.jpg" alt="第 109 頁"><div class="page-tag">第 109 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="109" data-module="2" data-textkey="p110" data-chapter-id="ch5-82">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-110.jpg" alt="第 110 頁"><div class="page-tag">第 110 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="110" data-module="2" data-textkey="p111" data-chapter-id="ch6-110">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-111.jpg" alt="第 111 頁"><div class="page-tag">第 111 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="111" data-module="2" data-textkey="p112" data-chapter-id="ch6-110">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-112.jpg" alt="第 112 頁"><div class="page-tag">第 112 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="112" data-module="2" data-textkey="p113" data-chapter-id="ch6-110">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-113.jpg" alt="第 113 頁"><div class="page-tag">第 113 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="113" data-module="2" data-textkey="p114" data-chapter-id="ch6-110">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-114.jpg" alt="第 114 頁"><div class="page-tag">第 114 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="114" data-module="2" data-textkey="p115" data-chapter-id="ch6-110">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-115.jpg" alt="第 115 頁"><div class="page-tag">第 115 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="115" data-module="2" data-textkey="p116" data-chapter-id="ch6-110">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-116.jpg" alt="第 116 頁"><div class="page-tag">第 116 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="116" data-module="2" data-textkey="p117" data-chapter-id="ch6-110">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-117.jpg" alt="第 117 頁"><div class="page-tag">第 117 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="117" data-module="2" data-textkey="p118" data-chapter-id="ch6-110">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-118.jpg" alt="第 118 頁"><div class="page-tag">第 118 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="118" data-module="2" data-textkey="p119" data-chapter-id="ch6-110">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-119.jpg" alt="第 119 頁"><div class="page-tag">第 119 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="119" data-module="2" data-textkey="p120" data-chapter-id="ch6-110">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-120.jpg" alt="第 120 頁"><div class="page-tag">第 120 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="120" data-module="2" data-textkey="p121" data-chapter-id="ch6-110">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-121.jpg" alt="第 121 頁"><div class="page-tag">第 121 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view cover" data-index="121" data-module="3">
+      <div class="cover-block">
+        <img class="slide-img" data-src="slides/page-122.jpg" alt="第 122 頁">
+        <div class="page-tag">第 122 頁</div>
+        <div class="cover-caption">03 資安框架評估 <span class="en">Cybersecurity Framework Assessment</span></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="122" data-module="3" data-textkey="p123" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-123.jpg" alt="第 123 頁"><div class="page-tag">第 123 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="123" data-module="3" data-textkey="p124" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-124.jpg" alt="第 124 頁"><div class="page-tag">第 124 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="124" data-module="3" data-textkey="p125" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-125.jpg" alt="第 125 頁"><div class="page-tag">第 125 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="125" data-module="3" data-textkey="p126" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-126.jpg" alt="第 126 頁"><div class="page-tag">第 126 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="126" data-module="3" data-textkey="p127" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-127.jpg" alt="第 127 頁"><div class="page-tag">第 127 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="127" data-module="3" data-textkey="p128" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-128.jpg" alt="第 128 頁"><div class="page-tag">第 128 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="128" data-module="3" data-textkey="p129" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-129.jpg" alt="第 129 頁"><div class="page-tag">第 129 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="129" data-module="3" data-textkey="p130" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-130.jpg" alt="第 130 頁"><div class="page-tag">第 130 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="130" data-module="3" data-textkey="p131" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-131.jpg" alt="第 131 頁"><div class="page-tag">第 131 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="131" data-module="3" data-textkey="p132" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-132.jpg" alt="第 132 頁"><div class="page-tag">第 132 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="132" data-module="3" data-textkey="p133" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-133.jpg" alt="第 133 頁"><div class="page-tag">第 133 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="133" data-module="3" data-textkey="p134" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-134.jpg" alt="第 134 頁"><div class="page-tag">第 134 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="134" data-module="3" data-textkey="p135" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-135.jpg" alt="第 135 頁"><div class="page-tag">第 135 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="135" data-module="3" data-textkey="p136" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-136.jpg" alt="第 136 頁"><div class="page-tag">第 136 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="136" data-module="3" data-textkey="p137" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-137.jpg" alt="第 137 頁"><div class="page-tag">第 137 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="137" data-module="3" data-textkey="p138" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-138.jpg" alt="第 138 頁"><div class="page-tag">第 138 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="138" data-module="3" data-textkey="p139" data-chapter-id="ch7-122">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-139.jpg" alt="第 139 頁"><div class="page-tag">第 139 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="139" data-module="3" data-textkey="p140" data-chapter-id="ch8-139">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-140.jpg" alt="第 140 頁"><div class="page-tag">第 140 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="140" data-module="3" data-textkey="p141" data-chapter-id="ch8-139">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-141.jpg" alt="第 141 頁"><div class="page-tag">第 141 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="141" data-module="3" data-textkey="p142" data-chapter-id="ch8-139">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-142.jpg" alt="第 142 頁"><div class="page-tag">第 142 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="142" data-module="3" data-textkey="p143" data-chapter-id="ch8-139">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-143.jpg" alt="第 143 頁"><div class="page-tag">第 143 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="143" data-module="3" data-textkey="p144" data-chapter-id="ch8-139">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-144.jpg" alt="第 144 頁"><div class="page-tag">第 144 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="144" data-module="3" data-textkey="p145" data-chapter-id="ch8-139">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-145.jpg" alt="第 145 頁"><div class="page-tag">第 145 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="145" data-module="3" data-textkey="p146" data-chapter-id="ch8-139">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-146.jpg" alt="第 146 頁"><div class="page-tag">第 146 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="146" data-module="3" data-textkey="p147" data-chapter-id="ch8-139">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-147.jpg" alt="第 147 頁"><div class="page-tag">第 147 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="147" data-module="3" data-textkey="p148" data-chapter-id="ch8-139">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-148.jpg" alt="第 148 頁"><div class="page-tag">第 148 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="148" data-module="3" data-textkey="p149" data-chapter-id="ch8-139">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-149.jpg" alt="第 149 頁"><div class="page-tag">第 149 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="149" data-module="3" data-textkey="p150" data-chapter-id="ch8-139">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-150.jpg" alt="第 150 頁"><div class="page-tag">第 150 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="150" data-module="3" data-textkey="p151" data-chapter-id="ch8-139">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-151.jpg" alt="第 151 頁"><div class="page-tag">第 151 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="151" data-module="3" data-textkey="p152" data-chapter-id="ch8-139">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-152.jpg" alt="第 152 頁"><div class="page-tag">第 152 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="152" data-module="3" data-textkey="p153" data-chapter-id="ch8-139">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-153.jpg" alt="第 153 頁"><div class="page-tag">第 153 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="153" data-module="3" data-textkey="p154" data-chapter-id="ch8-139">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-154.jpg" alt="第 154 頁"><div class="page-tag">第 154 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="154" data-module="3" data-textkey="p155" data-chapter-id="ch9-154">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-155.jpg" alt="第 155 頁"><div class="page-tag">第 155 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="155" data-module="3" data-textkey="p156" data-chapter-id="ch9-154">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-156.jpg" alt="第 156 頁"><div class="page-tag">第 156 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="156" data-module="3" data-textkey="p157" data-chapter-id="ch9-154">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-157.jpg" alt="第 157 頁"><div class="page-tag">第 157 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="157" data-module="3" data-textkey="p158" data-chapter-id="ch9-154">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-158.jpg" alt="第 158 頁"><div class="page-tag">第 158 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="158" data-module="3" data-textkey="p159" data-chapter-id="ch9-154">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-159.jpg" alt="第 159 頁"><div class="page-tag">第 159 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="159" data-module="3" data-textkey="p160" data-chapter-id="ch9-154">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-160.jpg" alt="第 160 頁"><div class="page-tag">第 160 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="160" data-module="3" data-textkey="p161" data-chapter-id="ch9-154">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-161.jpg" alt="第 161 頁"><div class="page-tag">第 161 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="161" data-module="3" data-textkey="p162" data-chapter-id="ch9-154">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-162.jpg" alt="第 162 頁"><div class="page-tag">第 162 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="162" data-module="3" data-textkey="p163" data-chapter-id="ch9-154">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-163.jpg" alt="第 163 頁"><div class="page-tag">第 163 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="163" data-module="3" data-textkey="p164" data-chapter-id="ch9-154">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-164.jpg" alt="第 164 頁"><div class="page-tag">第 164 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="164" data-module="3" data-textkey="p165" data-chapter-id="ch9-154">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-165.jpg" alt="第 165 頁"><div class="page-tag">第 165 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="165" data-module="3" data-textkey="p166" data-chapter-id="ch9-154">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-166.jpg" alt="第 166 頁"><div class="page-tag">第 166 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="166" data-module="3" data-textkey="p167" data-chapter-id="ch9-154">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-167.jpg" alt="第 167 頁"><div class="page-tag">第 167 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="167" data-module="3" data-textkey="p168" data-chapter-id="ch9-154">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-168.jpg" alt="第 168 頁"><div class="page-tag">第 168 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="168" data-module="3" data-textkey="p169" data-chapter-id="ch9-154">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-169.jpg" alt="第 169 頁"><div class="page-tag">第 169 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="169" data-module="3" data-textkey="p170" data-chapter-id="ch9-154">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-170.jpg" alt="第 170 頁"><div class="page-tag">第 170 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view cover" data-index="170" data-module="4">
+      <div class="cover-block">
+        <img class="slide-img" data-src="slides/page-171.jpg" alt="第 171 頁">
+        <div class="page-tag">第 171 頁</div>
+        <div class="cover-caption">04 態勢評估服務 <span class="en">Posture Assessment Service</span></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="171" data-module="4" data-textkey="p172" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-172.jpg" alt="第 172 頁"><div class="page-tag">第 172 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="172" data-module="4" data-textkey="p173" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-173.jpg" alt="第 173 頁"><div class="page-tag">第 173 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="173" data-module="4" data-textkey="p174" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-174.jpg" alt="第 174 頁"><div class="page-tag">第 174 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="174" data-module="4" data-textkey="p175" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-175.jpg" alt="第 175 頁"><div class="page-tag">第 175 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="175" data-module="4" data-textkey="p176" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-176.jpg" alt="第 176 頁"><div class="page-tag">第 176 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="176" data-module="4" data-textkey="p177" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-177.jpg" alt="第 177 頁"><div class="page-tag">第 177 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="177" data-module="4" data-textkey="p178" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-178.jpg" alt="第 178 頁"><div class="page-tag">第 178 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="178" data-module="4" data-textkey="p179" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-179.jpg" alt="第 179 頁"><div class="page-tag">第 179 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="179" data-module="4" data-textkey="p180" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-180.jpg" alt="第 180 頁"><div class="page-tag">第 180 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="180" data-module="4" data-textkey="p181" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-181.jpg" alt="第 181 頁"><div class="page-tag">第 181 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="181" data-module="4" data-textkey="p182" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-182.jpg" alt="第 182 頁"><div class="page-tag">第 182 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="182" data-module="4" data-textkey="p183" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-183.jpg" alt="第 183 頁"><div class="page-tag">第 183 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="183" data-module="4" data-textkey="p184" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-184.jpg" alt="第 184 頁"><div class="page-tag">第 184 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="184" data-module="4" data-textkey="p185" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-185.jpg" alt="第 185 頁"><div class="page-tag">第 185 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="185" data-module="4" data-textkey="p186" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-186.jpg" alt="第 186 頁"><div class="page-tag">第 186 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="186" data-module="4" data-textkey="p187" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-187.jpg" alt="第 187 頁"><div class="page-tag">第 187 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="187" data-module="4" data-textkey="p188" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-188.jpg" alt="第 188 頁"><div class="page-tag">第 188 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="188" data-module="4" data-textkey="p189" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-189.jpg" alt="第 189 頁"><div class="page-tag">第 189 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="189" data-module="4" data-textkey="p190" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-190.jpg" alt="第 190 頁"><div class="page-tag">第 190 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="190" data-module="4" data-textkey="p191" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-191.jpg" alt="第 191 頁"><div class="page-tag">第 191 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="191" data-module="4" data-textkey="p192" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-192.jpg" alt="第 192 頁"><div class="page-tag">第 192 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="192" data-module="4" data-textkey="p193" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-193.jpg" alt="第 193 頁"><div class="page-tag">第 193 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="193" data-module="4" data-textkey="p194" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-194.jpg" alt="第 194 頁"><div class="page-tag">第 194 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="194" data-module="4" data-textkey="p195" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-195.jpg" alt="第 195 頁"><div class="page-tag">第 195 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="195" data-module="4" data-textkey="p196" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-196.jpg" alt="第 196 頁"><div class="page-tag">第 196 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="196" data-module="4" data-textkey="p197" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-197.jpg" alt="第 197 頁"><div class="page-tag">第 197 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="197" data-module="4" data-textkey="p198" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-198.jpg" alt="第 198 頁"><div class="page-tag">第 198 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="198" data-module="4" data-textkey="p199" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-199.jpg" alt="第 199 頁"><div class="page-tag">第 199 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="199" data-module="4" data-textkey="p200" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-200.jpg" alt="第 200 頁"><div class="page-tag">第 200 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="200" data-module="4" data-textkey="p201" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-201.jpg" alt="第 201 頁"><div class="page-tag">第 201 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+    <div class="page-view" data-index="201" data-module="4" data-textkey="p202" data-chapter-id="ch10-171">
+      <div class="slide-image-col"><img class="slide-img" data-src="slides/page-202.jpg" alt="第 202 頁"><div class="page-tag">第 202 頁</div></div>
+      <div class="text-panel">
+        <div class="read-controls">
+          <button class="read-toggle-btn" type="button"></button>
+          <select class="rate-select" title="朗讀速度"></select>
+        </div>
+        <div class="slide-text-col"></div>
+      </div>
+    </div>
+    
+</main>
+
+<div class="pager-controls">
+  <button class="pager-btn" id="prevBtn" aria-label="上一頁" title="上一頁">&#8592;</button>
+  <button class="pager-btn" id="nextBtn" aria-label="下一頁" title="下一頁">&#8594;</button>
+</div>
+
+<footer class="site-footer">
+  <span>安數科技股份有限公司 SECDigit｜Sophos 授權代理商</span>
+  <span>電話 02-26596959｜sales@SECDigit.com.tw｜台北市內湖區陽光街321巷56號5樓之6｜https://www.SECDigit.com.tw</span>
+</footer>
+
+<script>
+(function(){
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.page-view'));
+  var total = pages.length;
+  var current = 0;
+  var curIdxEl = document.getElementById('curIdx');
+  var totalIdxEl = document.getElementById('totalIdx');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var tabButtons = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+  totalIdxEl.textContent = total;
+
+  var moduleFirstIndex = {"0": 0, "1": 6, "2": 22, "3": 121, "4": 170};
+  var TEXT_MAP = {"ip1": "<h3>課程封面</h3><p>Security Posture Assessment（資安態勢評估）｜Sophos Certified Engineer，Sophos 技術訓練課程，版本 1.0。</p>", "ip2": "<h3>課程大綱（Course Agenda）</h3><p>本課程共分為 4 個模組：01 資安態勢評估總覽、02 Sophos Central 端點健康檢查、03 資安框架評估、04 態勢評估服務。</p>", "ip3": "<h3>補充資訊說明</h3><p>當畫面出現此圖示時，表示可在學員手冊的備註欄中找到補充資訊；這些補充資訊不會在課程影音中另外口述說明。</p>", "ip4": "<h3>技術詞彙表（Glossary of Technical Terms）</h3><p>本課程使用的技術詞彙表，可於知識庫文章查閱相關連結。</p>", "ip5": "<h3>意見回饋</h3><p>歡迎隨時提供意見回饋，請將您的建議寄至 globaltraining@sophos.com。</p>", "ip6": "<h3>課程介紹</h3><p>（本頁為章節間隔頁）</p>", "p8": "<h3>章節封面</h3><p>Security Posture Assessment Overview（資安態勢評估總覽），課程代碼 SPA0505，發布於 2025 年 1 月。</p>", "p9": "<h3>關於本課程</h3><p>身為合作夥伴，客戶不僅仰賴您指引其所需的資安解決方案，更期望您成為值得信賴的顧問，協助其掌握威脅趨勢；執行態勢評估（Posture Assessment）是協助客戶強化資安態勢、找出防禦缺口的絕佳工具，對於識別資安缺口、確保法規遵循並強化組織整體資安韌性至關重要；本課程將探討態勢評估的重要性，以及如何運用既有的 Sophos 工具執行評估，並說明如何透過找出弱點、提出可行動的改善建議並指引後續步驟，為客戶創造更多價值，最終協助您將態勢評估納入專業顧問服務項目，拓展業務並提升服務價值。</p>", "p10": "<h3>課程目標</h3><p>完成本課程後，您將能夠：說明提供態勢評估服務所需具備的條件；針對 Sophos Central Endpoint 的設定執行健康檢查；運用 Sophos 的評估工具完成資安框架評估；針對態勢評估結果撰寫報告；並協助客戶識別所需採取的行動與後續步驟。</p>", "p11": "<h3>章節導讀</h3><p>本章說明什麼是資安態勢評估，包含評估範疇、效益，以及構成態勢評估的各項元素。建議先備知識：具備 Sophos Central 設定經驗，並了解常見威脅途徑。本章預計學習時間：10 分鐘。</p>", "p12": "<h3>什麼是資安態勢評估？</h3><p>是什麼：對公司整體資安整備程度或資安態勢的評估；為什麼：找出待改善之處以降低風險並提升抵禦威脅的韌性；如何做：依循資安框架與最佳實務設定，評估公司的優勢與弱點；具體而言，這是評估公司建立資安基礎架構成熟度的檢視，透過對照資安框架評估優劣勢，並依最佳實務設定檢視其 Sophos Central Endpoint 導入情形。</p>", "p13": "<h3>什麼是資安態勢評估？（釐清定義）</h3><p>資安態勢評估的目的，專門在於了解並就客戶目前的資安態勢提供建議；並非用於執行疑難排解、對環境造成任何立即變更，或解決現有的未結問題。</p>", "p14": "<h3>什麼是資安態勢評估？（為何不涉及疑難排解）</h3><p>為何說執行態勢評估期間不應進行疑難排解與變更？態勢評估是一項範疇明確、時程大致可預估的顧問服務；修正問題所需的工作量在評估完成前無法界定範疇，這代表您若貿然進行修正，可能讓自己承擔未知的工作量；待態勢評估完成後，即可針對已識別的問題另行擬定工作說明書（Statement of Work）。</p>", "p15": "<h3>資安態勢評估的組成</h3><p>資安態勢評估由兩部分組成：首先是 Sophos Central Endpoint 健康檢查，其次是資安框架評估。</p>", "p16": "<h3>Sophos Central Endpoint 健康檢查</h3><p>Sophos Central Endpoint 健康檢查大致涵蓋五個領域：帳號健康（檢視回報的警示、問題及帳號存取權限）、裝置健康（確認裝置皆受保護）、全域設定（檢視影響所有使用者與裝置的設定），以及端點政策與伺服器政策（聚焦於最佳實務建議）。</p>", "p17": "<h3>資安框架</h3><p>Sophos 目前提供兩種資安框架的評估：NIST 2.0 與 NIS2；兩者皆旨在提升資安，惟做法各異；NIST（美國國家標準暨技術研究院）是美國商務部轄下的非監理機構，宗旨為透過推動量測科學、標準與技術，促進美國的創新與競爭力，其提供的標準之一即為資安框架；NIS2（網路與資訊系統指令）則由歐盟網路安全局（ENISA）制訂，該機構致力於在歐洲各地達成一致的高標準資安水準。</p>", "p18": "<h3>資安框架：NIST 與 NIS2 比較</h3><p>NIST 是一套自願性採用的標準、指引與最佳實務，NIS2 則是歐盟的法律要求；NIST 是供企業管理並降低資安風險的彈性框架，NIS2 則是須達成或超越的最低資安標準；NIST 適用於全球任何規模的公司，NIS2 雖其他公司亦可採用，但主要是歐盟特定產業（含能源、運輸與醫療）的強制要求；NIST 是廣受認可但不具法律強制力的框架，NIS2 則是歐盟會員國須立法施行的要求。</p>", "p19": "<h3>資安框架：涵蓋範疇比較</h3><p>並列檢視兩者可發現，NIST 資安框架圍繞 6 項核心功能設計，代表基礎的資安活動（治理、識別、保護、偵測、應對、復原）；NIS2 指令則更為全面，涵蓋 12 個領域（風險管理、事件處理計畫、業務連續性、供應鏈、系統安全生命週期、成效評估、網路衛生、加密措施、人力資源、驗證與通訊、通報義務、驗證機制）；因此 NIS2 指令內容遠更詳盡，對無需遵循該指令的公司而言可能過於繁重；一般而言，剛開始接觸此議題且無 NIS2 遵循要求的公司，較適合從 NIST 資安框架入手，因其適用範圍廣泛，是良好的入門起點。</p>", "p20": "<h3>其他資安框架</h3><p>本課程將聚焦於 NIST 資安框架與 NIS2 指令，惟仍有多項其他資安框架各具其聚焦重點與優勢，例如：ISO 27000（聚焦資訊安全管理）、CIS Controls（提供緩解常見網路攻擊的步驟）、SOC 2（聚焦客戶資料控管），以及 COBOT（聚焦 IT 治理與管理）；此外亦有由各國機構制訂的資安框架，例如：澳洲由澳洲網路安全中心（ACSC）制訂的「Essential Eight」；英國國家網路安全中心（NCSC）提供的「10 Steps to Cyber Security」指引；德國聯邦資訊安全局（BSI）制訂的「BSI IT-Grundschutz」；新加坡的《網路安全法》立法，還有更多其他範例。</p>", "p21": "<h3>章節回顧</h3><p>資安態勢評估是對公司整體資安整備程度或資安態勢的評估，檢視公司建立資安基礎架構的成熟度，有助於找出待改善之處以降低風險並提升抵禦威脅的韌性；態勢評估的第一部分是依最佳實務設定，檢視客戶的 Sophos Central Endpoint 導入情形；Sophos 目前提供 NIST 2.0 資安框架（一套自願性採用的標準、指引與最佳實務）與 NIS2 指令（歐盟的法律要求）的評估服務。</p>", "p22": "<h3>章節結尾</h3><p>（Security Posture Assessment Overview 章節結束，亦為「資安態勢評估總覽」模組結束）</p>", "p24": "<h3>章節封面</h3><p>Sophos Central Health Check Overview（Sophos Central 健康檢查總覽），課程代碼 SPA1005，發布於 2025 年 1 月。</p>", "p25": "<h3>章節導讀</h3><p>本章說明健康檢查涵蓋 Sophos Central 的哪些領域，以及如何檢查一般帳號健康狀況。建議先備知識：具備運用 Sophos Central 管理端點與伺服器的經驗。本章預計學習時間：10 分鐘。</p>", "p26": "<h3>Sophos Central 健康檢查總覽</h3><p>態勢評估中的 Sophos Central 健康檢查部分，大致透過檢視五個設定領域完成：帳號總覽、裝置健康、全域設定、端點政策，以及伺服器政策；點擊各領域可深入了解，準備好後點擊「Continue」繼續。</p>", "p27": "<h3>五大領域：帳號總覽</h3><p>帳號總覽是檢查警示與回報的帳號健康狀況，並檢視管理員、角色與 MDR 設定。</p>", "p28": "<h3>五大領域：裝置健康</h3><p>裝置健康檢查聚焦於確保 Sophos 於端點與伺服器上正確安裝並持續更新。</p>", "p29": "<h3>五大領域：全域設定</h3><p>全域設定健康檢查檢視影響所有裝置安全性的設定。</p>", "p30": "<h3>五大領域：端點政策</h3><p>端點政策健康檢查是檢視使用者政策，聚焦於基礎政策與最佳實務建議。</p>", "p31": "<h3>五大領域：伺服器政策</h3><p>伺服器政策健康檢查是檢視裝置政策，聚焦於基礎政策與最佳實務建議。</p>", "p32": "<h3>矯正措施</h3><p>課程中若提及健康檢查發現問題所需採取的矯正措施，這些措施並不預期於評估過程中直接完成；惟仍應記錄下來，以便日後由您或客戶自行完成。</p>", "p33": "<h3>帳號健康檢查</h3><p>接下來檢視帳號健康檢查，此部分提供整體健康狀況總覽，並評估帳號存取控管設定；此部分健康檢查涵蓋五個領域：警示、帳號健康、管理員與角色管理、API 存取，以及 MDR 設定。</p>", "p34": "<h3>儀表板</h3><p>首次登入 Sophos Central 時會看到儀表板，這是開始健康檢查的絕佳起點；此處須留意兩件事：警示與健康摘要，可立即看出 Sophos Central 是否有任何警示，若有應透過連結前往警示頁面查看。</p>", "p35": "<h3>警示</h3><p>健康檢查聚焦於端點與伺服器，因此可運用篩選功能僅顯示這兩者的警示；相關警示應記錄為健康檢查中須關注的項目，依警示內容可能可提供具體的建議行動。</p>", "p36": "<h3>帳號健康</h3><p>另一須檢視的部分是帳號健康檢查，提供整體健康分數並針對設定錯誤之處提供指引；建議記下此處標示的項目，確保於檢視相關區塊時能全數處理，並將分數記錄下來納入客戶報告。</p>", "p37": "<h3>隱私設定</h3><p>檢查帳號健康時，亦須檢視帳號偏好設定中的隱私設定；建議啟用以下選項：傳送 Threat Graph 資料給 Sophos、傳送 Intercept X 資料給 Sophos、裝置不健康時傳送日誌與相關檔案給 Sophos，這些設定有助於強化防護；請注意變更前兩項（以橙色標示）可能連帶影響帳號健康分數；檢視「裝置不健康時傳送日誌與相關檔案給 Sophos」此選項時，務必讓客戶了解此舉可能包含個人資料，並參閱隱私權聲明了解 Sophos 如何處理蒐集的資料。</p>", "p38": "<h3>角色管理</h3><p>檢視警示與帳號健康後，接著須考量 Central 帳號本身的安全性；Sophos Central 強制要求多因子驗證，登入本身應屬安全，惟仍有其他須考量之處；於角色管理中，檢視已設定的角色以及各角色指派的管理員人數；多數組織應僅有少數幾位超級管理員，隨權限降低，指派該角色的管理員人數可能隨之增加，因此擁有「Help Desk」角色的人數預期會多於「Admin」角色。</p>", "p39": "<h3>管理員檢查</h3><p>接著逐一檢視各角色並檢閱其成員；首先須檢查是否有通用或共用帳號（即未明確指派給單一使用者的帳號），Sophos Central 會稽核操作行為，因此使用無法對應至特定使用者的通用帳號不利於稽核，應予移除並改用具名帳號取代；有時可能發現單一人員指派了多個帳號，應力求每人僅有一組帳號，建議移除多餘帳號；最後應檢視是否每個人都需要目前的存取層級，並調整不需要的使用者角色；請注意若現有權限組合不符所需，可建立自訂角色。</p>", "p40": "<h3>API 存取</h3><p>常遭忽略的一種存取形式是 API 存取；Sophos Central 具備兩組 API 驗證機制：API 憑證（用於管理使用者、端點、警示與安全設定，亦可執行鑑識分析），以及 API 權杖（用於安全存取安全資訊與事件管理〔SIEM〕整合 API）。</p>", "p41": "<h3>API 憑證</h3><p>首先檢查已過期或長時間未使用的憑證，這些通常已不再需要並可移除；針對其餘憑證，檢視是否仍有需要，若有則檢視其指派的角色，憑證應僅獲授予所需的最低權限，可於 API 憑證文件中查閱各角色授予的權限說明；建立 API 憑證時應給予清晰的名稱與說明以利日後稽核，惟建立後即無法再修改此資訊。</p>", "p42": "<h3>API 權杖</h3><p>API 權杖須進行類似的檢視：檢查已過期的權杖並予以移除，並檢視其餘權杖是否仍有需要；由於 API 權杖不具說明欄位，確保其具備清晰的名稱更顯重要。</p>", "p43": "<h3>MDR 設定（一）</h3><p>最後階段是與客戶一同檢視 MDR 設定；並非所有客戶皆具備 MDR 授權，若無需求可略過此部分；共分三個區塊，首先是「Authorized Contacts」（已授權聯絡人）：檢查是否至少設有主要與次要聯絡人且資訊為最新，理想情況下亦應設定第三順位聯絡人。</p>", "p44": "<h3>MDR 設定（二）：威脅應對模式</h3><p>於「Threat Response」（威脅應對）區塊，檢查客戶的威脅應對模式是否依其期望設定，並確認其了解該設定於偵測到威脅時的實際處理方式；選擇「Collaborate」（協作）選項時，指定聯絡人將收到觀察到活動的通知及補救建議，MDR 團隊會調查事件，惟未經您核准或積極參與不會採取應對行動，此模式下 MDR 團隊須先取得書面授權才能採取應對行動；選擇協作模式時，另有選項可於嘗試以電話聯繫所有指定聯絡人未獲回應時，授權 MDR 團隊採取行動；若選擇「Authorize」（授權）選項，MDR 團隊將自行執行解決威脅事件所需的任何行動，無需先聯繫您，您將於行動完成後獲得通知。</p>", "p45": "<h3>MDR 設定（三）：帳號詳情</h3><p>於「Account Details」（帳號詳情）區塊，檢查網路子網路是否已設定並保持最新，此資訊有助於 MDR 團隊於執行調查時取得額外的脈絡資訊。</p>", "p46": "<h3>帳號健康檢查清單</h3><p>以下檢查清單彙整帳號健康檢查應涵蓋的項目：檢視並記錄端點與伺服器待處理的警示；檢視並記錄帳號健康分數，檢視隱私設定並建議設為傳送資料給 Sophos 以強化防護；檢查各角色指派的管理員人數；針對每個角色，檢查是否有通用或共用帳號，以及具有多個帳號的使用者；檢視 API 憑證與 API 權杖，移除已過期或不再需要者，並檢查 API 憑證的角色僅授予所需的最低權限；檢視 MDR 設定，檢查聯絡資訊與威脅應對模式是否正確，並檢查網路子網路是否已設定並保持最新。</p>", "p47": "<h3>章節結尾</h3><p>（Sophos Central Health Check Overview 章節結束）</p>", "p48": "<h3>章節封面</h3><p>Device Health Check（裝置健康檢查），課程代碼 SPA1010，發布於 2025 年 1 月。</p>", "p49": "<h3>章節導讀</h3><p>本章說明如何於 Sophos Central 檢查端點與伺服器的裝置健康狀況。建議先備知識：了解如何於 Sophos Central 管理裝置。本章預計學習時間：10 分鐘。</p>", "p50": "<h3>裝置健康檢查五大目標</h3><p>Sophos Central 的裝置健康檢查有五大目標：① 檢查裝置是否正確安裝並持續更新；② 找出已除役或不再向 Sophos Central 回報的裝置；③ 找出未受保護或未受管理的裝置；④ 找出未啟用即時掃描或已停用防竄改保護的裝置；⑤ 找出作業系統過舊、不受支援或即將終止支援的裝置。</p>", "p51": "<h3>電腦報告與伺服器報告</h3><p>裝置健康檢查主要運用「Computers」（電腦）報告與「Servers」（伺服器）報告，可透過頁面頂端的「Reports」選單查閱，亦可透過儀表板「Devices and users summary」小工具的「See report」連結存取；請注意伺服器與電腦分屬不同報告，須分別檢查兩者。</p>", "p52": "<h3>使用中裝置</h3><p>接著逐一檢視報告各區段及各階段須檢查的項目；先自「Active」（使用中）區段開始，此區段包含已安裝且在線、狀態應屬正常的裝置，此處主要須檢查最後更新時間與上線時間是否吻合，可依「Last update」欄位排序，將最舊的更新排在最前面；若裝置近期曾上線卻已數天或數週未更新，即代表更新出現問題，此時須實地或遠端存取該裝置以找出並修正問題；於此頁面時，亦建議快速目視檢查健康狀態欄位，以迅速找出可能有問題的裝置。</p>", "p53": "<h3>即時掃描</h3><p>建議於支援即時掃描的所有平台皆啟用此功能，以提供最佳防護；若發現有裝置未啟用即時掃描，應予記錄；於啟用前應先檢視該裝置，確認是否有正當理由未啟用即時掃描。</p>", "p54": "<h3>取得問題裝置清單</h3><p>若找出有問題的裝置，可透過「Export to CSV」連結匯出目前檢視畫面，此匯出功能會套用您已選定的篩選與欄位排序，匯出目前顯示的資訊，有助於記錄需要關注的裝置清單。</p>", "p55": "<h3>閒置裝置：超過 2 週</h3><p>「Inactive 2+ Weeks」（閒置 2 週以上）區段中的裝置，是指 2 週至 2 個月未上線的裝置；這類裝置通常屬於長期休假人員，一般無需擔心。</p>", "p56": "<h3>閒置裝置：超過 2 個月</h3><p>「Inactive 2+ Months」（閒置 2 個月以上）區段顯示的裝置，通常屬於兩類情況：① 已除役的舊裝置；② 安裝出現問題導致無法與 Sophos Central 聯繫的裝置；某些情況下，亦可能發現屬於長期休假使用者的裝置，依最佳實務，此類裝置於休假期間應歸還 IT 部門保管；客戶須確認此處裝置屬於哪一類別，以決定須採取的行動：已除役的裝置可予移除；仍應為使用中卻不再回報的裝置，則須實地或遠端存取以判斷故障原因。</p>", "p57": "<h3>未受保護裝置（一）</h3><p>此報告的最後一個區段是未受保護的裝置；裝置僅於下列兩種情況才會出現於此：已向 Sophos Central 註冊但安裝失敗，或 Active Directory 同步已將裝置加入卻尚未安裝代理程式；若為安裝失敗，須實地檢視該裝置並修正安裝問題；若為 Active Directory 同步新增的裝置，若該裝置仍在使用中則安裝 Sophos，否則應自 Active Directory 移除。</p>", "p58": "<h3>未受保護裝置（二）</h3><p>若客戶使用 Active Directory 同步，建議啟用「Sync devices」選項，有助於提升網路上未受管理裝置的可視性；請注意此選項僅適用於 Active Directory 同步，不適用於 Azure 或 Google 雲端同步。</p>", "p59": "<h3>未受管理裝置</h3><p>可透過「Devices」選單存取未受管理裝置檢視畫面，顯示未受管理的電腦與伺服器；惟僅於已設定 Active Directory 同步時才能顯示裝置，若使用 Azure 或 Google 做為目錄則無法顯示（因兩者不會同步裝置）；檢視此清單時有兩種可能情況：① 裝置仍在使用中，此時建議於該裝置安裝 Sophos；② 裝置已除役，此時可運用其識別名稱於 Active Directory 中找到該裝置並移除，裝置將於下次同步時自 Central 移除。</p>", "p60": "<h3>防竄改保護</h3><p>下一項檢查是找出停用防竄改保護的裝置；防竄改保護可防止未授權使用者及特定已知惡意程式解除安裝或關閉 Sophos 安全軟體；此檢查於「Devices > Computers and servers」頁面執行，可運用篩選功能僅顯示停用防竄改保護的裝置，並匯出為 CSV 供參考。</p>", "p61": "<h3>過時作業系統</h3><p>本區段最後一項檢查是所用的作業系統，同樣於「Devices > Computers and servers」頁面執行；若有 Sophos 已不再支援的過時作業系統，這些裝置將無法接收更新，也無法獲得完善防護；例如 Windows 7、8 與 Windows Server 2008、2012，除非該 Central 帳號有效啟用延伸支援授權，否則這些版本的 Windows 將不會再收到更新。</p>", "p62": "<h3>過時作業系統：參考資源</h3><p>應確保熟悉目前使用平台的作業系統支援現況；同時建議熟悉受支援版本的退場時程表，以便及早察覺目前使用的作業系統版本是否將於未來 12 個月內失去支援；相關資源：所有 Sophos 產品系統需求索引（KBA-000002793）；Sophos Endpoint 與 Server Protection 支援平台與作業系統退場時程表（KBA-000003024）。</p>", "p63": "<h3>最後作業系統更新（一）</h3><p>除了查找過時作業系統外，亦應檢查裝置是否持續更新其作業系統；可於「Computers and servers」頁面新增「Last OS Update」欄位：使用「Customize columns」圖示，選取「Last OS Update」欄位，即可依裝置最後更新時間排序。</p>", "p64": "<h3>最後作業系統更新（二）</h3><p>可運用左側篩選器顯示特定期間未更新的裝置，例如可套用篩選顯示最後更新時間超過 30 天前的裝置；建議搭配「過去 30 天內曾上線」的篩選一併使用，即可篩選出曾上線卻未更新的裝置。</p>", "p65": "<h3>最後作業系統更新（三）</h3><p>威脅分析中心（Threat Analysis Center）中亦有「Device Exposure Dashboard」（裝置暴險儀表板），提供裝置自上次更新以來經過時間的分布概況；點擊任一項目即可前往「Computers and servers」頁面並套用相應篩選。</p>", "p66": "<h3>裝置健康檢查清單</h3><p>以下彙整裝置健康檢查應涵蓋的項目：使用中裝置的最後更新時間與上線時間是否吻合，顯示裝置正在更新？已使用中超過 2 個月的裝置須確認使用者是否長期休假、裝置是否已除役，或安裝是否有問題；已向 Sophos Central 註冊卻未受保護的裝置應予以保護；自 Active Directory 匯入卻未受保護的裝置應予以保護；是否有裝置停用即時掃描？應盡可能啟用即時掃描；是否有裝置執行不受支援的作業系統且無延伸支援授權？是否有裝置即將失去產品支援？檢查曾上線的裝置是否也持續更新其作業系統。</p>", "p67": "<h3>章節結尾</h3><p>（Device Health Check 章節結束）</p>", "p68": "<h3>章節封面</h3><p>General Settings Health Check（全域設定健康檢查），課程代碼 SPA1015，發布於 2025 年 1 月。</p>", "p69": "<h3>章節導讀</h3><p>本章說明如何檢查全域設定是否依 Sophos 的建議設定。建議先備知識：了解如何於 Sophos Central 設定全域設定。本章預計學習時間：10 分鐘。</p>", "p70": "<h3>全域設定健康檢查五大目標</h3><p>Sophos Central 的全域設定健康檢查有五大目標：① 確認目錄服務已正確設定並正常運作；② 確保防護設定安全無虞；③ 檢查頻寬設定是否已最佳化；④ 確認樣本提交功能已盡可能啟用；⑤ 檢查 Live Response 與 Data Lake 上傳功能是否已啟用。</p>", "p71": "<h3>目錄服務</h3><p>首先是目錄服務設定；客戶可能已設定或尚未設定目錄服務，若尚未設定，正是讓其了解目錄服務同步及其用途的機會——其最終用途是同步使用者與群組以套用政策；學員手冊中附有連結，說明目錄服務同步的功能與限制；假設客戶已設定一或多個目錄服務，首先須檢查「Status」（狀態）欄位，確認是否曾經同步過，若尚未同步，客戶應執行手動同步以測試其運作是否正常；亦應檢查「Synchronization schedule」（同步排程）欄位，一般建議依目錄規模每日同步；對於 Active Directory 同步，若尚未啟用「Sync devices」選項，可建議客戶啟用，有助於提升未受管理裝置的可視性，惟此選項不適用於雲端目錄同步。</p>", "p72": "<h3>防竄改保護</h3><p>接下來檢視幾項影響裝置防護的設定；防竄改保護預設應對所有裝置啟用，若有正當理由須於特定裝置停用，應以個別裝置為單位停用；亦可檢查有多少裝置個別停用了此功能，值得深入了解這些裝置停用防竄改保護的原因。</p>", "p73": "<h3>全域排除項目</h3><p>全域排除項目適用於所有裝置，任何於此排除的項目皆不會被掃描威脅；全域排除會造成極大的安全漏洞，應盡可能避免；針對每項排除，首先應考量是否仍有必要，排除項目常因遇到問題時圖方便而建立，之後卻遭遺忘留存；若排除項目已不再需要，應予移除，此時具備高風險應用程式及野外遭利用程式的相關知識將大有幫助，有助於針對每項排除提供建議；若排除項目確有必要，應盡可能遷移至政策層級而非全域設定，如此可將排除範圍限縮於實際需要的使用者或裝置；排除項目亦應盡可能具體明確，例如針對 psexec 若客戶確實須使用，排除項目應為檔案完整路徑而非僅檔名，僅用檔名會增加漏洞風險（畫面上會顯示紅色警告標示）。</p>", "p74": "<h3>允許的應用程式</h3><p>允許的應用程式與全域排除幾乎同樣危險，因此處設定會套用至所有裝置；此設定同樣應盡可能透過政策而非全域設定完成；此區域常會發現不必要的應用程式；建議先檢視應用程式獲准允許的日期，若係許久之前新增，較可能已不再需要並可移除；任何確有必要的應用程式，應透過政策實施，將可存取的使用者或裝置數量降至最低。</p>", "p75": "<h3>網站管理</h3><p>網站管理是另一種可建立的排除形式，讓您得以控管特定網站的存取，而無需變更整個網站分類的存取權限，提供兩種做法：① 覆蓋網站的分類；② 為網站套用標籤；除非該網站確實遭 Sophos 誤判分類，否則不建議覆蓋其分類，因這會影響所有套用該政策的裝置；若網站確遭 Sophos 誤判分類，可運用此功能暫時覆蓋分類並回報給 Sophos 以利修正，之後即可移除該分類覆蓋；範例中可見一筆將 translate.google.com 分類覆蓋為「Business」的項目，這並非允許存取此網站的最佳做法；最佳實務是套用如「Allowed Websites」或「Blocked Websites」等標籤，接著即可於網頁控管政策中為含此標籤的網站定義處理動作；同一網站也不應同時混用標籤與分類覆蓋兩種方式。</p>", "p76": "<h3>頻寬使用量</h3><p>接下來須檢查頻寬使用量；預設頻寬使用設定為 256 Kb/s，以現今的網路速度而言相當緩慢，惟一般網路皆能負荷；若客戶使用更新快取或具備高速網路連線，建議提高此設定並觀察是否有任何問題，多數客戶可將頻寬改為無限制而不會產生負面影響；請注意裝置已不再使用「Data Updates」設定，該設定將於日後移除。</p>", "p77": "<h3>惡意程式樣本提交</h3><p>樣本提交可提升軟體提供的防護能力，強烈建議保持此功能啟用以提供更安全的防護體驗；為協助 Sophos 識別新威脅並更新您的防護，樣本檔案會自動提交給 Sophos；樣本檔案為您檔案的副本，可能包含電子郵件與 URL；若某檔案被判定可能為惡意，但單憑其特徵無法確切判定為惡意，樣本提交功能可讓 Sophos 伺服器要求取得該檔案的副本（樣本），若 Sophos 尚未持有該檔案樣本，即會自動提交；此類樣本檔案的提交有助 Sophos 持續強化惡意程式偵測能力並降低誤判風險；請注意樣本檔案大小上限為 10 MB，樣本上傳逾時時間為 30 秒；建議熟悉哪些內容會做為樣本提交給 Sophos 及提交時機，以便準備回答客戶相關問題。</p>", "p78": "<h3>Live Response</h3><p>全域設定中有兩項偵測與應變設定應予檢查，首先是 Live Response；建議啟用 Live Response，因其可讓您立即存取裝置以修復資安問題；Live Response 的運作方式是以系統身分於遠端裝置建立工作階段，提供完整的調查與修復存取權限，僅超級管理員可透過 Live Response 存取裝置，且工作階段會建立稽核紀錄，可於工作階段結束後於報告中查閱；一般建議為所有裝置啟用此功能，惟若有特定裝置不希望啟用，可將其排除；請注意電腦與伺服器分別具有獨立的 Live Response 設定。</p>", "p79": "<h3>Data Lake 上傳</h3><p>為確保您能取得最完善的資料，建議啟用 Data Lake 上傳功能；此設定同樣須為電腦與伺服器分別設定；請注意已安裝 MDR 代理程式的裝置會自動上傳至 Data Lake，因提供 MDR 服務須具備此資料，此訊息僅會顯示於具備 MDR 授權的帳號中。</p>", "p80": "<h3>全域設定健康檢查清單（一）</h3><p>以下彙整全域設定健康檢查應涵蓋的項目：是否已設定目錄服務？檢查是否已同步並已排程，AD 同步可考慮啟用「Sync devices」選項；檢查防竄改保護是否已全域啟用，且無大量機器個別停用此功能；是否有全域排除項目？是否仍有必要？應遷移至政策層級並確保盡可能具體明確；是否有允許的應用程式？是否仍有必要？優先檢視最舊項目並遷移至政策層級；網站管理中是否有任何網站設定？除非確實誤判分類，否則避免覆蓋分類，應運用標籤與政策設定；若網路可負荷，應將頻寬使用限制調高。</p>", "p81": "<h3>全域設定健康檢查清單（二）</h3><p>是否已啟用惡意程式樣本提交？電腦與伺服器是否皆已啟用 Live Response？電腦與伺服器是否皆已啟用 Data Lake 上傳功能？</p>", "p82": "<h3>章節結尾</h3><p>（General Settings Health Check 章節結束）</p>", "p83": "<h3>章節封面</h3><p>Endpoint Policies Health Check（端點政策健康檢查），課程代碼 SPA1020，發布於 2025 年 1 月。</p>", "p84": "<h3>章節導讀</h3><p>本章說明檢視端點政策時應檢查哪些項目，以及最佳實務建議為何。建議先備知識：了解如何於 Sophos Central 設定端點政策。本章預計學習時間：15 分鐘。</p>", "p85": "<h3>端點政策健康檢查涵蓋範圍</h3><p>Sophos Central 的端點政策健康檢查涵蓋六種政策類型：威脅防護、周邊裝置控管、應用程式控管、網頁控管、更新管理，以及 Windows 防火牆。</p>", "p86": "<h3>處理多項政策</h3><p>若客戶政策數量眾多，應先自基礎政策著手（該政策應涵蓋多數使用者），接著依適用人數聚焦於其他少數幾項政策；若政策數量過多，健康檢查時間可能不足以逐一檢視每項政策；政策依由上而下的順序套用，且每位使用者或裝置一次僅能套用一項政策。</p>", "p87": "<h3>威脅防護（一）：最低建議防護</h3><p>首先檢視最重要的政策——威脅防護政策，威脅防護可防範惡意程式、高風險檔案類型與網站，以及惡意網路流量；威脅防護的基礎政策至少應啟用建議設定，此為我們建議的最低防護標準；學員手冊中的連結提供所有政策設定的相關資訊。</p>", "p88": "<h3>威脅防護（二）：不安全設定提示</h3><p>若偵測到不安全的設定，政策頁面頂端的橫幅會提醒您，且該不安全設定會於政策中標示以利尋找；最低建議設定不應被視為最佳防護，仍有其他建議啟用的額外設定；亦須留意新功能預設不會啟用，隨新防護功能推出，我們的建議可能隨之更新。</p>", "p89": "<h3>威脅防護（三）：適應性攻擊防護</h3><p>接下來檢視建議啟用以強化防護的額外設定；第一項設定屬於適應性攻擊防護（Adaptive Attack Protection）的一環，此功能可於偵測到「手動鍵盤操作」攻擊時，動態啟動更強化的防禦機制；建議啟用「Enable protection in safe mode」（安全模式下啟用防護）設定；當攻擊者無法突破端點的執行期防護層時，常會嘗試將裝置重新啟動至安全模式（該模式下安全軟體不存在或功能有限），此設定可讓 Sophos Endpoint 的防護能力（包含 CryptoGuard 反勒索軟體技術與 AI 驅動的惡意程式防護）於安全模式下運行的裝置上持續生效。</p>", "p90": "<h3>威脅防護（四）：封鎖 QUIC 瀏覽器連線</h3><p>選取封鎖 QUIC（Quick UDP Internet Connections）瀏覽器存取網站的選項，以防止此類連線；啟用 QUIC 的瀏覽器可能繞過部分網站的檢查機制，封鎖 QUIC 可確保對這些網站套用 SSL/TLS 解密與檢查。</p>", "p91": "<h3>威脅防護（五）：HTTPS 網站的 SSL/TLS 解密</h3><p>建議啟用「Decrypt HTTPS websites using SSL/TLS」（解密 HTTPS 網站），惟此設定一般建議先於試行群組測試，確保不會造成任何問題；此設定讓裝置得以解密並檢查 HTTPS 網站內容是否含有威脅，若解密後發現網站具風險即予封鎖，並向使用者顯示訊息，讓其可選擇將該網站提交 SophosLabs 重新評估；若政策中啟用 HTTPS 解密，該裝置的網頁控管檢查也會一併啟用 HTTPS 解密；預設會將含個人資訊的特定網站分類（如銀行與網頁郵件網站）排除於解密之外，可於「General Settings > General > SSL/TLS decryption of HTTPS websites」變更排除設定。</p>", "p92": "<h3>威脅防護（六）：裝置隔離</h3><p>啟用裝置隔離後，健康狀態為紅色的電腦將自動與網路隔離，惟仍可與 Sophos Central 通訊；啟用此選項前，應先檢查裝置健康狀態並解決導致紅色健康狀態的問題；裝置健康狀態為紅色的原因包含：偵測到威脅、軟體過時、不符合政策，或未受妥善保護；隔離裝置仍可透過 Sophos Central 管理，亦可運用掃描排除或全域排除提供有限存取以利疑難排解；無法手動將裝置移出隔離狀態，須先修復該裝置的問題並使其恢復「綠色」健康狀態，系統才會自動將其移出隔離。</p>", "p93": "<h3>威脅防護（七）：排程掃描</h3><p>排程掃描是一項偵測惡意程式的傳統技術，尤其考量到我們持續運作的背景掃描程式；惟排程掃描仍可找出潛伏的惡意程式，於自其他廠商轉換時特別有用（因對方可能未偵測到某些惡意程式）；針對端點，可設為每週執行一次，通常選在電腦開機但使用量較低的時段（如午餐時間）；由於惡意執行檔無法於封存檔案內直接執行，且解壓縮時即會被掃描偵測，因此無需啟用深度掃描，此選項通常僅於發生主動攻擊時才會使用。</p>", "p94": "<h3>威脅防護（八）：排除項目</h3><p>應無需大量排除項目，惟若確有需要，最好於此處新增而非於全域排除中設定；設定排除項目時，應確保盡可能具體明確，例如使用檔案完整路徑而非僅檔名。</p>", "p95": "<h3>安全運用排除項目</h3><p>請花幾分鐘閱讀關於安全運用排除項目的文件，以及 Windows、Linux 與 macOS 掃描排除的相關連結文件：點擊「READ DOCUMENTATION」開始，準備好後點擊「CONTINUE」繼續。</p>", "p96": "<h3>周邊裝置控管（一）</h3><p>接下來檢視周邊裝置控管，此功能可控管周邊裝置與卸除式媒體的存取，有助降低風險；即便不希望運用周邊裝置控管封鎖裝置，仍建議至少啟用監控模式，如此裝置連接時即會被記錄。</p>", "p97": "<h3>周邊裝置控管（二）</h3><p>更安全的做法是控管周邊裝置的存取；若先以監控模式運行周邊裝置控管一段時間，即可建立已偵測裝置的清單，之後即可切換為控管模式，封鎖不希望於電腦上使用的裝置。</p>", "p98": "<h3>應用程式控管（一）</h3><p>應用程式控管是重要的資安措施，有助防止系統執行未授權或惡意軟體；透過限制可執行的應用程式，應用程式控管可降低使用者執行不受信任程式時，導致惡意程式感染、資料外洩及其他資安事件的風險，於使用者具高度管理權限或處理敏感資料的環境中尤其有價值；部分客戶可能因不確定該允許哪些應用程式而未使用應用程式控管，為此可先以監控模式運行應用程式控管，找出網路上正在使用的應用程式，再套用政策僅允許所需的應用程式。</p>", "p99": "<h3>應用程式控管（二）：設定步驟</h3><p>接下來檢視如何設定此功能；首先須建立應用程式清單，涵蓋所有應用程式，做法是為每個類別選取所有應用程式，並選取「New applications added to this category by Sophos」（Sophos 新增至此類別的新應用程式）選項。</p>", "p100": "<h3>應用程式控管（三）：監控模式</h3><p>接著啟用「Detect controlled applications when users access them」（使用者存取時偵測受控應用程式）選項，並選擇「Allow the detected application」（允許偵測到的應用程式）動作；此實質上是一種監控模式，所有偵測到的應用程式皆會回報給 Sophos Central，惟仍允許其執行，不會干擾業務運作；建議客戶以此模式運行數週，以建立完整的應用程式清單。</p>", "p101": "<h3>應用程式控管（四）：匯出報告</h3><p>應用程式控管以監控模式運行數週後，即可將「Allowed Applications」（允許的應用程式）報告匯出為 CSV 檔案；建議依類別排序報告，以便檢視各類應用程式群組並選擇欲允許的項目；範例中可見偵測到兩款壓縮工具，7-Zip 與 WinRAR，您可能決定僅允許網路上使用 7-Zip。</p>", "p102": "<h3>應用程式控管（五）：調整清單</h3><p>針對每項欲允許的應用程式，於應用程式清單中取消勾選該應用程式；範例中已取消勾選 7-Zip，因欲允許而非封鎖該程式。</p>", "p103": "<h3>應用程式控管（六）：切換為封鎖模式</h3><p>更新應用程式清單後，將動作改為「Block the detected application」（封鎖偵測到的應用程式）；亦建議編輯桌面訊息，讓使用者了解其慣用的應用程式遭封鎖時該如何處理；最佳實務是分批將封鎖變更推行給不同使用者群組，如此便於管理陸續提出的額外應用程式允許請求。</p>", "p104": "<h3>網頁控管（一）</h3><p>網頁控管具備兩項功能：首先，作為資安的重要環節，可限制存取代理伺服器等潛在高風險網站；其次，可控管與業務無關的不必要網站存取；建議運用既有範本之一，讓基礎政策維持簡單，至少應確認高風險網站分類已遭封鎖；若客戶尚未使用網頁控管，「Keep it clean」或「Gentle guidance」範本是不錯的起點，兩者差異在於「Gentle guidance」範本會於使用者存取生產力相關分類網站時提出警告；建議熟悉各範本至少於頂層分類的設定方式。</p>", "p105": "<h3>網頁控管（二）：自訂政策注意事項</h3><p>若政策已經過客製化，須留意可能有僅需允許一兩個網站卻允許整個分類的情況；高風險分類的存取情形應記錄於提供給客戶的報告中。</p>", "p106": "<h3>網頁控管（三）：建立例外</h3><p>如須建立例外，可運用全域設定中的「Website Management」（網站管理）；最佳實務是為欲變更處理動作的網站建立標籤，而非覆蓋其分類，因覆蓋分類會影響所有政策；為網站新增標籤後，即可於政策中為該標籤選擇對應的處理動作；如此僅需運用兩、三個標籤即可管理例外——一個用於允許網站、一個用於封鎖網站，並可選擇性新增一個用於警告的標籤。</p>", "p107": "<h3>更新管理</h3><p>檢視更新管理基礎政策時，應留意是否採用預設設定；排程更新或指派特定軟體套件的選項應謹慎使用，僅指派給確實需要的電腦。</p>", "p108": "<h3>防火牆管理</h3><p>最後一項檢查的政策是 Windows 防火牆；防火牆設定通常透過 Active Directory 或其他管理工具處理，客戶不太可能希望透過 Sophos 政策設定；惟仍建議啟用監控功能，以便找出已停用防火牆的裝置。</p>", "p109": "<h3>端點政策健康檢查清單</h3><p>威脅防護：確保基礎政策至少符合最低建議防護，檢查建議的額外設定是否已啟用（安全模式防護、封鎖 QUIC、TLS 解密、裝置隔離、每週排程掃描）；周邊裝置控管：檢查是否已設定為監控或控管模式；應用程式控管：檢查是否已設定為封鎖不必要的應用程式；網頁控管：檢查高風險分類是否已遭封鎖，檢查是否有僅需少數網站卻允許整個分類的情況；更新管理：確認基礎政策採用預設設定；防火牆管理：檢查是否已設定為監控模式。</p>", "p110": "<h3>章節結尾</h3><p>（Endpoint Policies Health Check 章節結束）</p>", "p111": "<h3>章節封面</h3><p>Server Policies Health Check（伺服器政策健康檢查），課程代碼 SPA1025，發布於 2025 年 1 月。</p>", "p112": "<h3>章節導讀</h3><p>本章說明檢視伺服器政策時應檢查哪些項目，以及最佳實務建議為何。建議先備知識：了解如何於 Sophos Central 執行端點政策健康檢查。本章預計學習時間：5 分鐘。</p>", "p113": "<h3>伺服器政策健康檢查涵蓋範圍</h3><p>Sophos Central 的伺服器政策健康檢查涵蓋與端點健康檢查相同的六種政策類型，再加上檔案完整性管理；伺服器與端點政策的建議大致相似，此處僅檢視前五種政策類型的部分差異之處；就更新管理與防火牆管理政策而言，伺服器的建議與端點相同。</p>", "p114": "<h3>威脅防護（一）：Linux 伺服器掃描</h3><p>於伺服器威脅防護政策中，首先須檢視的設定是「Enable scan for Server Protection for Linux Agent」選項，此選項可為 Linux 伺服器啟用即時掃描，建議啟用，惟因部分工作負載不需要此功能，故預設未啟用；請注意 Linux 裝置一律歸類為伺服器，因此端點威脅防護政策中不存在此選項。</p>", "p115": "<h3>威脅防護（二）：排程掃描時段</h3><p>威脅防護政策的另一項差異在於排程掃描；端點的排程掃描須於白天執行以確保電腦處於開機狀態，惟伺服器全天皆處於運作與使用中，因此排程掃描應於離峰時段執行，通常為週末；另一項須考量的因素是檔案伺服器可能面臨的問題——檔案伺服器的資料量可能過大，導致無法於離峰時段內完成掃描，某些情況下可能須為檔案伺服器另訂一套停用排程掃描的威脅防護政策。</p>", "p116": "<h3>周邊裝置控管</h3><p>伺服器的周邊裝置控管政策至少應設定為監控模式；惟因伺服器的使用方式與端點不同，通常不需連接周邊裝置，客戶應考慮是否可將伺服器設定為封鎖裝置。</p>", "p117": "<h3>應用程式控管</h3><p>應用程式控管政策的設定建議與端點相同；惟因一般不預期會有人像使用端點一樣登入並使用伺服器，應可封鎖更多應用程式。</p>", "p118": "<h3>網頁控管</h3><p>由於端點與伺服器的使用方式不同，伺服器的網頁控管設定已簡化為僅控管 13 個分類；務必於伺服器上啟用網頁控管政策並封鎖高風險網站的存取，例如封鎖存取駭客工具網站與代理伺服器，如此若伺服器遭入侵，攻擊者也無法藉此下載工具協助攻擊；預設情況下「Advertisements & Pop-ups」（廣告與彈跳視窗）、「Gambling」（賭博），以及「Web-based Emails」（網頁郵件）分類皆為允許狀態；這些分類皆不太可能有正當業務理由允許存取，因此一般建議全數封鎖，這是您可以向客戶建議並討論的項目。</p>", "p119": "<h3>檔案完整性監控</h3><p>檔案完整性監控是伺服器專屬的政策，可監控檔案、資料夾、登錄機碼或登錄值的變更，有助客戶符合 PCI DSS 等資安要求；建議啟用檔案完整性監控，預設會監控關鍵的 Windows 系統檔案，學員手冊中附有相關知識庫文章連結；客戶可設定額外的監控項目，惟此屬完全選用性質。</p>", "p120": "<h3>伺服器政策健康檢查清單</h3><p>威脅防護政策：檢查 Linux 伺服器的即時掃描是否已啟用，檢查排程掃描是否於離峰時段執行；周邊裝置控管政策：檢查是否至少設為監控模式；應用程式控管政策：檢查應用程式控管是否已啟用封鎖功能；網頁控管政策：檢查網頁控管是否已設定封鎖高風險分類網站；檔案完整性監控政策：檢查 FIM 是否已以預設設定啟用。</p>", "p121": "<h3>章節結尾</h3><p>（Server Policies Health Check 章節結束，亦為「Sophos Central 端點健康檢查」模組結束）</p>", "p123": "<h3>章節封面</h3><p>NIST Cybersecurity Framework 2.0 Overview（NIST 2.0 資安框架總覽），課程代碼 SPA1505，發布於 2025 年 1 月。</p>", "p124": "<h3>章節導讀</h3><p>本章說明 NIST 2.0 資安框架的架構，包含其六大核心功能。建議先備知識：具備資安基礎主題的相關知識。本章預計學習時間：10 分鐘。</p>", "p125": "<h3>資安框架總覽</h3><p>美國國家標準暨技術研究院（NIST）資安框架是組織並提升資安計畫的強大工具，可協助了解貴組織是否符合此黃金標準，並評估如何運用此框架加以精進；NIS2 指令則是歐盟的法律，用以強化必要及數位服務供應商的資安措施，要求組織採用強健的安全協定以抵禦網路攻擊並維持業務連續性；本課程將聚焦於 NIST 資安框架，因其設計上適用範圍更為廣泛；雖以 NIST 資安框架做為範例，NIS2 指令大致上亦可比照套用。</p>", "p126": "<h3>什麼是 NIST 資安框架（CSF）2.0？</h3><p>NIST 資安框架設計具彈性，供所有人運用；一套資安最佳實務與建議的集合；為組織管理並降低資安風險提供指引；NIST CSF 不規定成果應如何達成；NIST CSF 並非適用所有組織風險管理的單一標準做法；NIST 資安框架設計具彈性，可套用於任何企業，並非硬性規定，而是由一套資安最佳實務與建議組成，目標是為組織管理並降低資安風險提供指引；每個組織皆不相同，須管理不同的風險，因此 NIST 資安框架無需視為放諸四海皆準的做法，可透過選擇欲遵循的功能與類別加以客製。</p>", "p127": "<h3>核心功能</h3><p>NIST 資安框架分為六大核心功能：識別（Identify）、保護（Protect）、偵測（Detect）、應對（Respond）、復原（Recover），並以治理（Govern）做為支撐所有功能的基礎。</p>", "p128": "<h3>治理（Govern）</h3><p>「治理」功能是設定資安政策以配合組織目標之處，用以建立並監督組織的資安風險管理策略期待與政策；治理功能檢視組織的使命或目標，以及資安於其中的定位，同時定義組織可承受的風險程度，並界定利害關係人為何（範圍可能超越 IT 部門，甚至包含執行長）；框架其餘五項功能所依循的政策，皆源自治理功能。</p>", "p129": "<h3>識別（Identify）</h3><p>「識別」功能有助於判定組織目前面臨的資安風險，其核心概念很簡單——了解自己擁有什麼，可能是硬體、軟體、資料或人員；例如識別功能涵蓋資產管理及如何追蹤硬體等領域；惟識別不僅止於資產，還包含辨識威脅與弱點，涉及風險分析、攻擊面管理與弱點管理等項目；此核心功能之所以重要，是因為了解自己擁有什麼，才能知道須保護什麼。</p>", "p130": "<h3>保護（Protect）</h3><p>「保護」功能是為防止或降低資安風險而實施的一套防護措施；於此功能中，須檢視如何運用資安工具保護已識別的資產，使其免受已識別的威脅與弱點侵害；例如若考量的是人員，可能檢視多因子驗證或資安意識訓練；若考量的是資料，可能檢視加密或備份等措施。</p>", "p131": "<h3>偵測（Detect）</h3><p>「偵測」功能聚焦於監控系統，不僅透過既有的資安工具持續監控環境，也須檢查記錄內容、使用者行為，以及攻擊來源；可能涵蓋端點偵測與應變（EDR）、網路偵測與應變（NDR）、代管偵測與應變（MDR），以及安全資訊與事件管理（SIEM）解決方案等資安工具與服務，亦可能涵蓋所使用的威脅情資來源與攻擊面監控。</p>", "p132": "<h3>應對（Respond）</h3><p>「應對」功能聚焦於管理已偵測到的任何事件；涵蓋：由誰負責採取行動（是否有 SOC 負責管理事件？是否有代管服務供應商，或代管偵測與應變服務？）；應對活動須向內部與外部利害關係人回報並協調（可能是組織政策所定義，或依法規要求須通報的利害關係人）；須執行事件的分析與調查（如根本原因分析），提供有助確保應對能有效先圍堵、後根除事件的重要資料。</p>", "p133": "<h3>復原（Recover）</h3><p>最後一項功能是「復原」，聚焦於恢復系統運作；此功能通常以備份為核心，惟範疇須超越單純的備份作業——是否驗證備份的有效性？復原能力的韌性如何？須具備完善的復原計畫，明確知道該聯繫何人，以及能多快復原並恢復受資安事件影響的資產與營運。</p>", "p134": "<h3>類別與子類別</h3><p>整體而言，NIST 資安框架具備我們已檢視過的六大功能；每項功能皆組織為類別與子類別，讓概念於各層級更加細緻；此處可見識別功能下的各類別，以及「Improvement」（改善）類別下的子類別；請注意每項功能、類別與子類別皆有其專屬編號，標示其於框架中的位置。</p>", "p135": "<h3>實作練習：檢視 NIST 2.0 資安框架</h3><p>請下載並閱讀 NIST 2.0 資安框架出版品，思考此框架將如何套用於貴組織，以及您將如何與客戶討論這些主題：準備好後點擊「CONTINUE」繼續。</p>", "p136": "<h3>NIST 2.0 資安框架架構總覽</h3><p>此處可見框架架構，各類別依功能分組呈現：治理（含組織脈絡、風險管理策略、角色職責與授權、政策、監督、資安供應鏈風險管理等類別，涵蓋如資安策略文件、角色指派〔如 CISO〕與符合 ISO 27001 等標準的政策）；識別（含資產管理、風險評估、改善等類別，涵蓋資產清冊、威脅建模工具、廠商風險評估）；保護（含身分管理驗證與存取控管、意識訓練、資料安全、平台安全、技術基礎架構韌性等類別，涵蓋防火牆、加密、多因子驗證、員工訓練計畫）；偵測（含持續監控、不良事件分析等類別，涵蓋入侵偵測系統〔IDS〕、SIEM、威脅獵捕）；應對（含事件管理、事件分析、事件應對報告與溝通、事件緩解等類別，涵蓋事件回應計畫、溝通協定、鑑識工具）；復原（含事件復原計畫執行、事件復原溝通等類別，涵蓋災難復原計畫、備份、事後檢討）；至少應熟悉框架至此層級，掌握六大核心功能、各功能下的類別，以及執行評估時應考量的領域；NIST 2.0 資安框架設計具彈性，可依客戶需求調整，這也代表您須考量各面向可能如何套用於客戶，因框架是以概念為基礎，而非特定技術。</p>", "p137": "<h3>深入了解 NIST CSF</h3><p>NIST 2.0 資安框架提供大量資源，務必熟悉將與客戶討論的主題，建議於開始提供態勢評估服務前，先花時間做額外研究；以下提供幾項入門資源：CSF 2.0 快速入門指南、CSF 2.0 資訊性參考文件（實作範例），以及 NIST CSF 資源與總覽指南；準備好後點擊「Continue」繼續。</p>", "p138": "<h3>章節回顧</h3><p>NIST 資安框架設計具彈性，可套用於任何企業，並非硬性規定，而是由一套資安最佳實務與建議組成，目標是為組織管理並降低資安風險提供指引；NIST 資安框架分為六大核心功能：識別、保護、偵測、應對、復原，並以治理做為支撐所有功能的基礎；六大核心功能各自組織為類別與子類別，讓概念於各層級更加細緻。</p>", "p139": "<h3>章節結尾</h3><p>（NIST Cybersecurity Framework 2.0 Overview 章節結束）</p>", "p140": "<h3>章節封面</h3><p>Performing the CSF Assessment（執行 CSF 評估），課程代碼 SPA1510，發布於 2025 年 8 月。</p>", "p141": "<h3>章節導讀</h3><p>本章說明如何運用 Sophos 的 CSF 評估網站執行評估。建議先備知識：了解 NIST 或 NIS2 框架。本章預計學習時間：30 分鐘。</p>", "p142": "<h3>執行 CSF 評估的原則</h3><p>完成資安框架評估可能相當具啟發性，可能揭露比預期更大的缺口；執行評估時應把握以下原則：促進誠實（客戶可能對某些事項有所保留，惟唯有誠實才能充分發揮評估效益並呈現真實的資安態勢）；納入多元觀點（從各種角度檢視評估問題，了解其如何套用於客戶）；成為值得信賴的夥伴（不帶評判地為客戶提供指引）；挑戰自我評估（自我檢視時常過於寬鬆或過於嚴苛，應不吝質疑客戶如何評估自身）。</p>", "p143": "<h3>開始評估（一）</h3><p>可於 advisorytools.gse.sophos.com 找到 Sophos 資安評估工具，須登入 Sophos Central 才能存取此顧問工具網站；此處可選擇開始 NIST 評估或 NIS2 評估。</p>", "p144": "<h3>開始評估（二）</h3><p>亦可透過 Sophos Central 右上角的「Help and Guidance」選單存取資安評估工具，選擇「Sophos Advisory Services」即可前往含各項工具連結的頁面。</p>", "p145": "<h3>個人檔案</h3><p>兩種評估的第一步皆是填寫簡短的個人檔案，並選擇基本或進階評估；基本與進階評估的差異在於題目數量，進而影響涵蓋的詳盡程度，進階評估的題目數量約為基本評估的兩倍，完成時間亦約為兩倍；請注意選定評估類型後即無法變更；題目數量：NIST 基本版 56 題／進階版 127 題；NIS2 基本版 123 題／進階版 232 題。</p>", "p146": "<h3>回答評估問題（一）</h3><p>開始評估後，您將須針對多項問題以下列選項回答：Not Started（尚未開始）、Partially Started（部分開始），或 Completed（已完成）；問題依區塊與子區塊劃分，可於左側追蹤進度；惟須完成整份評估後，才能使用左側選單於各區塊間跳轉導覽，須依序逐頁完成問題。</p>", "p147": "<h3>回答評估問題（二）：成熟度定義</h3><p>「尚未開始」「部分開始」「已完成」三個階段究竟代表什麼？這三個階段用於呈現組織於各領域的成熟度：「尚未開始」代表組織尚未針對該領域採取措施實施資安措施或控管（無正式政策、無程序、無已導入的技術解決方案）；「部分開始」代表組織已著手實施部分控管或流程，惟尚未完全落實（工作仍在進行中、未持續或定期執行、僅涵蓋部分領域）；「已完成」代表組織已完全落實控管或資安措施，代表評估中最高的成熟度層級（文件完善、完全上線運作、持續監控並依需要更新）；與客戶一同回答問題時，應確保其理解這些成熟度層級的定義。</p>", "p148": "<h3>評估結果（一）</h3><p>完成所有評估問題後，即可檢視結果，呈現對框架的整體符合度、各區塊的符合度，以及以雷達圖呈現各區塊符合度的視覺化圖表。</p>", "p149": "<h3>評估結果（二）</h3><p>頁面往下捲動可更詳細檢視各區塊與子區塊的結果。</p>", "p150": "<h3>評估結果（三）</h3><p>頁面底部有一個按鈕，可將評估結果下載為 PDF 檔案。</p>", "p151": "<h3>分享評估結果</h3><p>Sophos 不會儲存評估資料，若您希望日後能回頭查看，可使用「Share Assessment」（分享評估）按鈕並保存該網址，此網址內含評估的所有資料，可隨時保存並回頭查閱；若後續有所變更，須重新保存新的網址，因資料內容已隨之改變。</p>", "p152": "<h3>實作練習：完成一份 CSF 評估</h3><p>① 為您的公司完成一份 CSF 評估，可選擇完成 NIST CSF 評估或 NIS2 指令符合度評估；② 下載詳細的評估結果；③ 運用「Share Assessment」按鈕保存您的評估結果：點擊「OPEN ASSESSMENT」開始，完成後點擊「CONTINUE」。</p>", "p153": "<h3>章節回顧</h3><p>可選擇基本或進階評估，進階評估題目數量約為基本評估的兩倍，完成時間亦約為兩倍；問題依類別與子類別提出，須依序完成直到評估結束，每題須以「尚未開始」「部分開始」或「已完成」回答；Sophos 不會儲存評估資料，可運用「Share Assessment」按鈕複製內含所有評估資料編碼的網址，若有變更須複製更新後的網址。</p>", "p154": "<h3>章節結尾</h3><p>（Performing the CSF Assessment 章節結束）</p>", "p155": "<h3>章節封面</h3><p>Next Steps After the Assessment（評估後的後續步驟），課程代碼 SPA1515，發布於 2025 年 1 月。</p>", "p156": "<h3>章節導讀</h3><p>本章說明如何協助客戶依評估結果規劃後續步驟。建議先備知識：了解 NIST CSF 2.0 的架構，並知道如何執行評估。本章預計學習時間：10 分鐘。</p>", "p157": "<h3>接下來呢？</h3><p>已與客戶完成評估，接下來呢？切勿只是將報告歸檔了事，這並非流程的終點！您須協助客戶了解如何規劃後續步驟；本章介紹的做法為客戶於評估後可採取步驟的高層次範例，您最了解自己的客戶，可依此做法調整，或運用自己的方式。</p>", "p158": "<h3>識別（一）</h3><p>檢視結果時，應考量此框架如何套用於客戶；結果係依完整資安框架呈現，惟框架容許客製化；自核心功能著手，即可快速識別出須處理的重大缺口。</p>", "p159": "<h3>識別（二）</h3><p>可深入檢視各功能，進一步找出具體缺口所在；請注意評估結果並非直接對應至 NIST 資安框架的類別與子類別，例如此處可見我們有五個子類別，並未直接對應至 NIST 框架中應對功能的四個類別。</p>", "p160": "<h3>識別（三）</h3><p>將尚未完成的領域記錄於如此處所示的試算表中，是規劃後續步驟時有用的做法；本範例中，我們也一併納入評估中每個問題的功能、類別與目前成熟度。</p>", "p161": "<h3>排定優先順序（一）</h3><p>可於試算表新增欄位，進一步協助排定各項目的優先順序；此處我們新增了目標成熟度欄位，對於某些尚未開始的項目，直接達到「已完成」可能是一大步，因此可能先以「部分開始」做為初期目標，應確保目標務實可行；我們也新增了嚴重程度與所需投入心力的欄位，此處評分僅為範例，實際評分將依客戶最重視的項目及其執行能力而定。</p>", "p162": "<h3>排定優先順序（二）</h3><p>運用這些額外脈絡做為指引，即可為每個項目指派優先順序，並重新排列清單；此處可見我們新增了優先順序欄位，並依此欄位排序整份試算表。</p>", "p163": "<h3>採取行動</h3><p>取得排定優先順序的項目清單後，即是採取行動之時；部分項目所需的工作較為龐大，因此許多項目宜分階段規劃；部分客戶可能有大量工作須完成以提升資安態勢，應建議其一次僅聚焦少數幾個項目，嘗試一次處理過多項目可能讓客戶負擔過重，並可能使其打消完成的念頭。</p>", "p164": "<h3>檢討</h3><p>應以固定週期檢討進度，無需每週甚至每月進行，頻率視變更的範疇與優先順序而定；檢討時應考量是否已有進展，或更具體而言，進展是否足夠，目標可能不切實際而須調整；檢討過程中亦應考量已完成變更的結果與影響。</p>", "p165": "<h3>評估與改善的循環</h3><p>這是一個持續進行的評估與改善循環；並非每次檢討後都須更新 NIST 評估，惟客戶應建立持續性的基準比對流程，定期更新其評估，因資安環境不斷變化。</p>", "p166": "<h3>NIST CSF 概況檔案（Profiles）</h3><p>NIST 資安框架尚有兩項元素我們尚未探討，可為評估後的變更提供有用的架構：概況檔案（Profiles）與層級（Tiers）；概況檔案描述組織實施資安最佳實務的客製化路徑圖，有助組織依業務需求並考量其風險承受度，排定資安行動的優先順序，概況檔案會考量人力、財務與技術等資源的可用性，確保行動具可行性；通常會建立兩份概況檔案：反映組織目前資安態勢的「現況檔案」，以及做為期望狀態的「目標檔案」；透過分析現況與目標檔案間的落差，即可擬定改善行動計畫，依需求與風險狀況排定行動優先順序、追蹤進度，並向利害關係人溝通相關要求；請注意 NIST 框架並未提供概況檔案範本，其用意是讓組織自行制訂符合自身情況的概況檔案。</p>", "p167": "<h3>NIST CSF 層級（Tiers）</h3><p>於 NIST 框架中，層級代表不同的資安風險管理實施水準，結合了組織對資安風險的看法及其既有的管理流程；共有四個層級：① 部分（Partial，資安風險管理有限或屬被動反應，僅有臨時性流程且對資安風險的認知有限）；② 風險知情（Risk-Informed，已具備部分政策與流程，惟實施上仍有缺口，對資安風險有一定認知）；③ 可重複（Repeatable，具備明確定義且定期檢討的政策與流程，持續改善，風險管理已整合進業務流程）；④ 調適型（Adaptive，最高層級，組織採取主動且具調適性的資安風險管理做法，積極監控威脅並依新資訊做出調整）；組織可依自身需求與風險承受度選擇欲運作的層級，並可視需要逐步提升至更高層級；請注意層級不應與成熟度層級混淆。</p>", "p168": "<h3>實作範例</h3><p>雖 NIST 資安框架並非旨在規定具體實施行動，仍提供實作範例，有助於入門參考，這些範例也能為框架中的子類別提供脈絡；請運用按鈕下載試算表或 PDF 格式的實作範例並加以檢視，準備好後點擊「Continue」繼續。</p>", "p169": "<h3>章節回顧</h3><p>客戶應建立持續性的基準比對流程，定期更新其評估，因資安環境不斷變化；概況檔案描述組織實施資安最佳實務的客製化路徑圖，有助組織依業務需求並考量其風險承受度，排定資安行動的優先順序；層級代表不同的資安風險管理實施水準，結合了組織對資安風險的看法及其既有的管理流程。</p>", "p170": "<h3>章節結尾</h3><p>（Next Steps After the Assessment 章節結束，亦為「資安框架評估」模組結束）</p>", "p172": "<h3>章節封面</h3><p>Providing a Posture Assessment Service（提供態勢評估服務），課程代碼 SPA2005，發布於 2025 年 1 月。</p>", "p173": "<h3>章節導讀</h3><p>本章說明如何提供態勢評估服務。建議先備知識：了解如何執行 Sophos Central Endpoint 健康檢查，並知道如何執行 NIST 資安框架評估。本章預計學習時間：20 分鐘。</p>", "p174": "<h3>態勢評估服務總覽</h3><p>態勢評估是一項顧問服務；如同任何服務，須具備明確定義的服務說明或工作說明書，確保客戶清楚了解將獲得的內容；大致應涵蓋：服務說明、工作範疇、任何限制或排除事項、期程、角色與職責，以及交付項目；點擊各卡片深入了解，準備好後點擊「Continue」繼續。</p>", "p175": "<h3>服務說明</h3><p>服務說明是對服務涵蓋內容及適用對象的高層次描述，亦可納入採用此服務的效益說明。</p>", "p176": "<h3>工作範疇</h3><p>工作範疇須詳細且具體列出服務涵蓋的一切內容；如本課程所述，態勢評估主要由 Sophos Central Endpoint 健康檢查與資安框架評估組成，惟您可能希望納入一場簡報，說明目前威脅態勢與資安框架的背景脈絡。</p>", "p177": "<h3>限制與排除事項</h3><p>納入服務的任何限制或排除事項十分重要，以確保客戶完全清楚將獲得的內容；例如 Sophos 於態勢評估中識別的問題不包含任何修復工作，且限制每種政策類型最多檢視兩項政策，此舉是為確保態勢評估能於分配的時間內完成。</p>", "p178": "<h3>期程</h3><p>執行態勢評估所需時間將取決於多項因素，包含：客戶已設定的政策數量（通常與客戶規模成正比，規模較大的客戶通常擁有較多政策）；客戶對其環境的熟悉程度（若無法回答您的問題，將影響健康檢查與資安框架評估的進行）；建議為服務定義最長期程，此期程應高於預期的平均時間，以容許些許超時。</p>", "p179": "<h3>角色與職責</h3><p>為使態勢評估順利進行，客戶須能提供 Sophos Central 的超級管理員存取權限，並具備公司資安政策與流程的相關知識，這一點十分重要。</p>", "p180": "<h3>交付項目</h3><p>態勢評估服務的交付項目應包含：一份 Sophos Central Endpoint 健康狀況報告（針對已識別的設定不佳或問題提供建議），以及一份資安框架評估報告（同樣針對待改善領域提供建議）。</p>", "p181": "<h3>Sophos Central 健康檢查摘要</h3><p>以下彙整本課程涵蓋的 Sophos Central 健康檢查內容，此為健康檢查應涵蓋的最低檢查項目：帳號總覽（檢視待處理警示、整體帳號健康分數、管理員角色與 API 存取設定、MDR 設定）；裝置健康（檢查 Sophos 是否於端點與伺服器上正確安裝並更新，檢查已除役、未受保護與未受管理的裝置，檢查未啟用即時掃描的裝置，檢查執行過時作業系統的裝置）；全域設定（確認目錄服務正確設定並運作，確保防護設定安全設定，包含防竄改保護、全域排除、允許的應用程式、網站管理，檢查全域設定是否已最佳化設定，檢查 Live Response 與 Data Lake 上傳設定）；端點（使用者）政策（檢視使用者政策，聚焦於基礎政策與最佳實務建議，涵蓋威脅防護、周邊裝置控管、應用程式控管、網頁控管、更新管理、Windows 防火牆）；伺服器（裝置）政策（檢視裝置政策，聚焦於基礎政策與最佳實務建議，涵蓋威脅防護、周邊裝置控管、應用程式控管、網頁控管、檔案完整性監控、更新管理、Windows 防火牆）；健康檢查的一環，應向客戶提供檢視結果的報告。</p>", "p182": "<h3>Sophos Central 健康檢查報告撰寫（一）</h3><p>報告應：記錄目前設定；於適用之處提供建議；可考慮運用表格形式呈現，例如：區塊標題／設定項目（識別檢視的設定）、目前狀態（記錄該設定目前的設定或狀態，包含檢視過程中擷取的螢幕截圖）、建議（於適用之處提供最佳實務設定的建議）；撰寫報告時，應記錄每項檢查設定的目前狀態，並於目前狀態不符最佳實務設定時提供建議；建議於報告中運用表格形式，欄位包含設定項目、目前狀態與建議。</p>", "p183": "<h3>Sophos Central 健康檢查報告撰寫（二）：角色管理範例</h3><p>此處展示撰寫角色管理相關報告時的呈現範例，可見已納入目前設定的螢幕截圖及最佳實務建議：提供過多管理權限常導致濫用並可能遭威脅行為者利用，建議僅為每個管理員帳號提供必要的角色與存取權限，可選擇「Super Admin」以外的其他角色，或視需要建立「自訂管理員」角色，確保各管理員角色皆採最低權限原則；此外不建議使用通用命名或共用帳號做為管理員帳號，通用命名帳號會於稽核 Sophos Central 變更時造成混淆，共用帳號則常導致密碼保存不當；請檢視此範例，準備好後點擊「Continue」繼續。</p>", "p184": "<h3>實作練習：Sophos Central 健康檢查範例報告</h3><p>請下載 Sophos Central Endpoint 健康檢查範例報告並加以檢視，請注意此為範例報告而非範本：點擊「DOWNLOAD REPORT」開始，完成後點擊「CONTINUE」。</p>", "p185": "<h3>資安框架評估安排</h3><p>與客戶安排態勢評估時，務必事先確認將採用 NIST 或 NIS2 評估，以及採用基本或進階評估；除非客戶須遵循 NIS2 指令，Sophos 一般採用 NIST 框架執行評估；無論何種評估類型，皆建議採用進階評估，因其產出的報告更準確、更詳盡，有助於更容易判定後續行動；評估所需時間主要取決於客戶對其環境的熟悉程度，建議與同事一同角色扮演完成各種框架與評估類型的組合，以了解各自所需的大致完成時間。</p>", "p186": "<h3>資安框架評估報告撰寫（一）</h3><p>撰寫資安框架評估報告時，應以建議事項補充可下載的評估結果，說明待改善的領域。</p>", "p187": "<h3>資安框架評估報告撰寫（二）：三層次分析</h3><p>整體分數、功能分數、類別分數；應考量提供依層級（Tiers）為基礎的脈絡；不應僅聚焦於負面結果，也應凸顯表現優異之處；應新增建議事項、實作範例與參考資源；建議於報告的每個層級分析結果，並提供依層級為基礎的脈絡——客戶目前處於哪個層級？希望達到哪個層級？聚焦於分數較低的領域固然容易，惟凸顯表現良好的領域同樣有助於提供更全面的觀點；應為待改善的領域新增建議，並可納入實作範例與其他資源的參考連結。</p>", "p188": "<h3>資安框架評估報告撰寫（三）：整體摘要</h3><p>應先運用整體分數及各功能分數，摘要客戶的資安態勢；本範例中，客戶對 NIST 資安框架的符合度為 83%，屬相當優異的成果，各功能分數也大多超過 80%，惟「應對」（Response）功能明顯偏低，僅 65%。</p>", "p189": "<h3>資安框架評估報告撰寫（四）：功能層級分析</h3><p>下一層次同樣須逐一檢視各功能，找出優勢與弱點所在。</p>", "p190": "<h3>資安框架評估報告撰寫（五）：深入弱點領域</h3><p>可進一步深入檢視弱點領域，查看尚未完成的問題，並提供建議與實作範例協助客戶改善。</p>", "p191": "<h3>資安框架評估報告撰寫（六）：記錄格式</h3><p>可考慮以類似 Sophos Central 健康檢查的格式記錄發現：功能／子類別／問題（識別該問題）、目前成熟度（記錄目前的成熟度層級）、建議（提供建議與參考資源，並註明哪些 Sophos 產品可改善此領域及其方式）；此處可能是依功能與子類別整理的表格，針對未完成的問題提出建議，可納入額外資源的參考連結，並於適用之處註明哪些 Sophos 產品可用於改善該領域。</p>", "p192": "<h3>資安框架評估報告撰寫（七）：範例</h3><p>以下為單一問題的範例：於「識別」功能下的「風險評估」子類別，問題為「您是否能夠排定並應對已識別的資安風險優先順序？」，目前成熟度為「部分開始」，建議事項為：建立威脅模型以更深入了解資料面臨的風險並找出適當的風險應對方式；依預估的可能性與影響，排定資安資源配置與投資的優先順序；此處的建議取材自資安框架實作範例，並參考了 CSF Tools（探索 NIST 框架的絕佳資源）。</p>", "p193": "<h3>章節回顧</h3><p>態勢評估須具備明確定義的服務說明或工作說明書，應涵蓋服務說明、工作範疇、任何限制或排除事項、期程、角色與職責，以及交付項目；撰寫 Sophos Central 健康檢查發現時，應記錄每項檢查設定的目前狀態，並於目前狀態不符最佳實務設定時提供建議；提供資安框架評估報告時，應以待改善領域的建議補充可下載的評估結果，亦可納入實作範例與其他資源的參考連結。</p>", "p194": "<h3>章節結尾</h3><p>（Providing a Posture Assessment Service 章節結束）</p>", "p195": "<h3>課程總結</h3><p>完成本課程後，您應已具備以下能力：說明提供態勢評估服務所需具備的條件；針對 Sophos Central Endpoint 的設定執行健康檢查；運用 Sophos 的評估工具完成資安框架評估；協助客戶識別所需採取的行動與後續步驟；針對態勢評估結果撰寫報告；如需複習任一章節內容，建議返回對應章節重新學習，準備就緒後點擊「CONTINUE」。</p>", "p196": "<h3>線上評量（一）</h3><p>欲完成認證課程，須於訓練入口網站完成並通過線上評量；「Take Exam」按鈕位於課程視窗右上角。</p>", "p197": "<h3>線上評量（二）</h3><p>左下角可查看剩餘時間；可關閉視窗並於稍後自中斷處繼續作答，惟時限不會暫停；完成評量後點擊「Complete and Grade」。</p>", "p198": "<h3>問卷調查</h3><p>完成評量後會顯示問卷調查，請撥冗填寫。</p>", "p199": "<h3>意見回饋</h3><p>歡迎隨時提供對課程的意見回饋，請email至 globaltraining@sophos.com 與我們分享您的建議。</p>", "p200": "<h3>後續學習：認證課程</h3><p>Sophos 提供多項 Sophos Central 與 Sophos Firewall 相關認證課程，涵蓋客戶適用的 Sophos 認證管理員認證，以及合作夥伴適用的 Sophos 認證工程師、架構師與技術員認證。</p>", "p201": "<h3>後續學習：免費技術訓練</h3><p>另提供一系列免費的隨選技術訓練課程，涵蓋多項 Sophos 產品與功能，可於訓練入口網站的「CERTIFICATIONS > On-Demand Technical Training」查看並選讀。</p>", "p202": "<h3>課程結尾</h3><p>（Security Posture Assessment 課程結束）</p>"};
+
+  function safeHash(i){ try{ history.replaceState(null,'','#p'+i); }catch(e){} }
+
+  function activeModuleFor(i){
+    var page = pages[i];
+    return page ? page.getAttribute('data-module') : '0';
+  }
+
+  function syncTabs(i){
+    var mod = activeModuleFor(i);
+    tabButtons.forEach(function(b){
+      b.classList.toggle('active', b.dataset.module === mod);
+    });
+  }
+
+  function populateText(i){
+    var page = pages[i];
+    if(!page) return;
+    var key = page.getAttribute('data-textkey');
+    if(!key) return;
+    var tc = page.querySelector('.slide-text-col');
+    if(!tc) return;
+    if(tc.getAttribute('data-filled') === '1') return;
+    var html = TEXT_MAP[key];
+    if(html){
+      tc.innerHTML = html;
+      tc.setAttribute('data-filled', '1');
+    }
+  }
+
+  // ---------- Chapter read-aloud (Traditional Chinese text-to-speech) ----------
+  var synth = window.speechSynthesis || null;
+  var readState = 'stopped'; // 'stopped' | 'playing' | 'paused'
+  var pausedAtIndex = null;
+  var selectedVoice = null;   // SpeechSynthesisVoice
+  var selectedRate = 1.0;     // default reading speed
+  var voicesList = [];
+
+  function pickDefaultVoice(){
+    if(!synth) return null;
+    // Prefer Google's Taiwan Mandarin voice specifically (Chrome: "Google 國語（台灣）")
+    var v = voicesList.find(function(x){ return /zh-TW/i.test(x.lang) && /Google/i.test(x.name); });
+    if(!v) v = voicesList.find(function(x){ return /zh-TW/i.test(x.lang) && (x.name.indexOf('國語') !== -1 || x.name.indexOf('台灣') !== -1); });
+    if(!v) v = voicesList.find(function(x){ return /zh-TW/i.test(x.lang); });
+    if(!v) v = voicesList.find(function(x){ return /zh-HK/i.test(x.lang); });
+    if(!v) v = voicesList.find(function(x){ return /zh/i.test(x.lang); });
+    return v || null;
+  }
+
+  function loadVoices(){
+    if(!synth) return;
+    voicesList = synth.getVoices() || [];
+    if(!selectedVoice) selectedVoice = pickDefaultVoice();
+  }
+  if(synth){
+    loadVoices();
+    if(synth.addEventListener) synth.addEventListener('voiceschanged', loadVoices);
+  }
+
+  function populateRateSelect(i){
+    var page = pages[i];
+    if(!page) return;
+    var sel = page.querySelector('.rate-select');
+    if(!sel) return;
+    if(sel.getAttribute('data-filled') === '1'){
+      sel.value = String(selectedRate);
+      return;
+    }
+    [['0.75','0.75x（較慢）'],['0.85','0.85x'],['1','1.0x（預設）'],['1.15','1.15x'],['1.3','1.3x（較快）']].forEach(function(pair){
+      var opt = document.createElement('option');
+      opt.value = pair[0];
+      opt.textContent = pair[1];
+      sel.appendChild(opt);
+    });
+    sel.value = String(selectedRate);
+    sel.setAttribute('data-filled', '1');
+    sel.addEventListener('change', function(){
+      selectedRate = parseFloat(sel.value) || 0.85;
+      document.querySelectorAll('.rate-select[data-filled="1"]').forEach(function(s2){
+        if(s2 !== sel) s2.value = sel.value;
+      });
+    });
+  }
+
+  function getReadableText(i){
+    var page = pages[i];
+    if(!page) return '';
+    var col = page.querySelector('.slide-text-col');
+    if(!col) return '';
+    return (col.innerText || col.textContent || '').trim();
+  }
+
+  function updateReadButtons(){
+    document.querySelectorAll('.read-toggle-btn').forEach(function(b){
+      b.classList.remove('playing','paused');
+      var icon = '▶', label = '朗讀本頁';
+      if(readState === 'playing'){ icon = '⏸'; label = '暫停朗讀'; b.classList.add('playing'); }
+      else if(readState === 'paused'){ icon = '▶'; label = '繼續朗讀'; b.classList.add('paused'); }
+      b.innerHTML = '';
+      var iconSpan = document.createElement('span');
+      iconSpan.className = 'icon';
+      iconSpan.textContent = icon;
+      b.appendChild(iconSpan);
+      b.appendChild(document.createTextNode(' ' + label));
+    });
+  }
+
+  function stopReading(){
+    readState = 'stopped';
+    pausedAtIndex = null;
+    if(synth){ try{ synth.cancel(); }catch(e){} }
+    updateReadButtons();
+  }
+
+  function speakIndex(i){
+    if(!synth || readState !== 'playing') return;
+    var page = pages[i];
+    if(!page){ stopReading(); return; }
+    var text = getReadableText(i);
+    try{ synth.cancel(); }catch(e){}
+    if(!text){ advanceReading(i); return; }
+    var utter = new SpeechSynthesisUtterance(text);
+    utter.lang = (selectedVoice && selectedVoice.lang) ? selectedVoice.lang : 'zh-TW';
+    if(selectedVoice) utter.voice = selectedVoice;
+    utter.rate = selectedRate;
+    utter.onend = function(){
+      if(readState === 'playing') advanceReading(i);
+    };
+    utter.onerror = function(){ /* likely caused by cancel(); ignore */ };
+    synth.speak(utter);
+  }
+
+  function advanceReading(i){
+    var page = pages[i];
+    var nextPage = pages[i+1];
+    var curChapter = page ? page.getAttribute('data-chapter-id') : null;
+    if(nextPage && nextPage.getAttribute('data-chapter-id') === curChapter){
+      show(i+1, true);
+      speakIndex(i+1);
+    } else {
+      stopReading();
+    }
+  }
+
+  function startReadingFrom(i){
+    if(!synth){ alert('您的瀏覽器不支援語音朗讀功能。'); return; }
+    readState = 'playing';
+    pausedAtIndex = null;
+    updateReadButtons();
+    speakIndex(i);
+  }
+
+  function pauseReading(){
+    if(readState !== 'playing') return;
+    readState = 'paused';
+    pausedAtIndex = current;
+    if(synth){ try{ synth.pause(); }catch(e){} }
+    updateReadButtons();
+  }
+
+  function resumeReading(){
+    if(readState !== 'paused') return;
+    readState = 'playing';
+    updateReadButtons();
+    if(pausedAtIndex === current && synth){
+      try{ synth.resume(); }catch(e){}
+    } else {
+      speakIndex(current);
+    }
+  }
+
+  function toggleReadPlay(pageIdx){
+    if(readState === 'playing'){ pauseReading(); }
+    else if(readState === 'paused'){ resumeReading(); }
+    else { startReadingFrom(pageIdx); }
+  }
+
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('.read-toggle-btn') : null;
+    if(!btn) return;
+    var pageEl = btn.closest('.page-view');
+    var idx = pageEl ? parseInt(pageEl.getAttribute('data-index'), 10) : current;
+    toggleReadPlay(idx);
+  });
+
+  function loadImagesFor(i){
+    if(i < 0 || i > total-1) return;
+    var page = pages[i];
+    if(!page) return;
+    var imgs = page.querySelectorAll('img.slide-img[data-src]');
+    imgs.forEach(function(img){
+      img.src = img.getAttribute('data-src');
+      img.removeAttribute('data-src');
+    });
+  }
+
+  function show(i, fromReading){
+    try{
+      if(i < 0) i = 0;
+      if(i > total-1) i = total-1;
+      var wasPlaying = (!fromReading && readState === 'playing');
+      var wasPaused = (!fromReading && readState === 'paused');
+      if(pages[current]) pages[current].classList.remove('active');
+      current = i;
+      populateText(current);
+      populateRateSelect(current);
+      loadImagesFor(current);
+      loadImagesFor(current+1);
+      loadImagesFor(current-1);
+      pages[current].classList.add('active');
+      curIdxEl.textContent = current+1;
+      prevBtn.classList.toggle('disabled', current===0);
+      nextBtn.classList.toggle('disabled', current===total-1);
+      safeHash(current);
+      syncTabs(current);
+      if(wasPlaying){
+        // manual navigation while actively reading: keep reading, continue on the new page
+        if(synth){ try{ synth.cancel(); }catch(e){} }
+        speakIndex(current);
+      } else if(wasPaused){
+        // manual navigation while paused: stay paused; resuming later will restart on this new page
+        if(synth){ try{ synth.cancel(); }catch(e){} }
+      }
+      updateReadButtons();
+      var tc = pages[current].querySelector('.slide-text-col');
+      if(tc) tc.scrollTop = 0;
+    }catch(err){
+      try{ console.error('show() failed at index', i, err); }catch(e2){}
+    }
+  }
+
+  prevBtn.addEventListener('click', function(){ show(current-1); });
+  nextBtn.addEventListener('click', function(){ show(current+1); });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight'){ show(current+1); }
+    else if(e.key === 'ArrowLeft'){ show(current-1); }
+  });
+
+  tabButtons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var mod = btn.dataset.module;
+      if(moduleFirstIndex.hasOwnProperty(mod)){
+        show(moduleFirstIndex[mod]);
+      }
+    });
+  });
+
+  // deep-link on load, e.g. #p120
+  try{
+    var h = location.hash ? location.hash.substring(1) : '';
+    var m = h.match(/^p(\d+)$/);
+    if(m){ show(parseInt(m[1],10)); } else { show(0); }
+  }catch(e){ show(0); }
+
+  // ---------- Tab bar drag / scroll ----------
+  var tabScroll = document.getElementById('tabScroll');
+  document.getElementById('arrowLeft').addEventListener('click', function(){
+    tabScroll.scrollBy({left:-220, behavior:'smooth'});
+  });
+  document.getElementById('arrowRight').addEventListener('click', function(){
+    tabScroll.scrollBy({left:220, behavior:'smooth'});
+  });
+
+  var isDown = false, startX, scrollLeft;
+  tabScroll.addEventListener('mousedown', function(e){
+    isDown = true; tabScroll.classList.add('dragging');
+    startX = e.pageX - tabScroll.offsetLeft;
+    scrollLeft = tabScroll.scrollLeft;
+  });
+  ['mouseleave','mouseup'].forEach(function(evt){
+    tabScroll.addEventListener(evt, function(){ isDown=false; tabScroll.classList.remove('dragging'); });
+  });
+  tabScroll.addEventListener('mousemove', function(e){
+    if(!isDown) return;
+    e.preventDefault();
+    var x = e.pageX - tabScroll.offsetLeft;
+    var walk = (x - startX);
+    tabScroll.scrollLeft = scrollLeft - walk;
+  });
+  tabScroll.addEventListener('wheel', function(e){
+    if(Math.abs(e.deltaY) > Math.abs(e.deltaX)){
+      tabScroll.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }
+  }, {passive:false});
+  var touchStartX = 0, touchScrollLeft = 0;
+  tabScroll.addEventListener('touchstart', function(e){
+    touchStartX = e.touches[0].pageX; touchScrollLeft = tabScroll.scrollLeft;
+  }, {passive:true});
+  tabScroll.addEventListener('touchmove', function(e){
+    var dx = e.touches[0].pageX - touchStartX;
+    tabScroll.scrollLeft = touchScrollLeft - dx;
+  }, {passive:true});
+})();
+</script>
+</body>
+</html>
